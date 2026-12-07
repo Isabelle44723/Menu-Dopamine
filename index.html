@@ -1,365 +1,1124 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf3ed">
-  <title>Menu Dopamine</title>
+  <meta name="description" content="Un petit menu d’activités douces, à choisir selon ton énergie du moment.">
+  <title>Menu Dopamine — de petites choses qui font du bien</title>
+
   <style>
     :root {
-      --fond: #fbf3ed;
-      --carte: #fffdfa;
-      --texte: #292334;
-      --gris: #766e79;
-      --violet: #795bb5;
-      --ligne: #e9dfe1;
+      --paper: #fbf3ed;
+      --ink: #292334;
+      --muted: #766e79;
+      --lilac: #795bb5;
+      --white: #fffdfa;
+      --line: #e9dfe1;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Avenir Next", Avenir, "Trebuchet MS", sans-serif;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding-bottom: 78px;
-      background: var(--fond);
-      color: var(--texte);
-      font: 16px/1.5 Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.5 var(--sans);
+      min-height: 100vh;
     }
-
-    header, main {
-      width: min(850px, 100%);
-      margin: auto;
-      padding: 16px;
-    }
-
-    header h1 { margin-bottom: 0; font-family: Georgia, serif; }
-    header p, .gris { color: var(--gris); }
-
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .carte {
-      margin: 12px 0;
-      padding: 18px;
-      background: var(--carte);
-      border: 1px solid var(--ligne);
-      border-radius: 16px;
-    }
-
-    .activites {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-
-    .activite h3 { margin: 5px 0; font-family: Georgia, serif; }
-    .activite p { color: var(--gris); font-size: 14px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
+    button { color: inherit; cursor: pointer; }
 
-    .bouton, .petit-bouton {
-      padding: 9px 13px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--violet);
-      color: white;
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #8062be;
+      outline-offset: 3px;
     }
 
-    .petit-bouton { background: #f0eaf6; color: #594479; }
-    .favori { color: #a14f6b; }
-    .supprimer { color: #8f4c5f; background: #fff0f0; }
+    .shell {
+      max-width: 1080px;
+      margin: auto;
+      padding: 20px 24px 100px;
+    }
 
-    nav {
+    .topbar, .brand, .filter-heading, .screen-head, .suggestion-top,
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar { margin-bottom: 24px; }
+
+    .brand {
+      justify-content: flex-start;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      background: #e8dcf2;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 22px;
+    }
+
+    .brand strong, .brand small { display: block; }
+    .brand strong { font: 20px var(--serif); }
+    .brand small, .top-note, .subtle, .quiet, .footer-note { color: var(--muted); }
+    .brand small { font-size: 11px; }
+    .top-note { font-size: 12px; }
+
+    .hero {
+      padding: 30px;
+      border-radius: 26px;
+      margin-bottom: 20px;
+      background: linear-gradient(115deg, #f0e7f4, #fbebeb 55%, #f8e9d9);
+    }
+
+    .eyebrow, .step-label {
+      color: #765f8b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font: 500 clamp(36px, 6vw, 58px)/1.05 var(--serif);
+      margin: 12px 0;
+    }
+
+    .hero p { max-width: 600px; margin: 0; color: #635a69; }
+
+    .soft-note, .pill-note {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: #fff9f3;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr .8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel, .prefs-block {
+      padding: 22px;
+      border: 1px solid #eee4e2;
+      border-radius: 22px;
+      background: var(--white);
+      box-shadow: 0 10px 30px #4a364c12;
+    }
+
+    h2, h3 { font-family: var(--serif); font-weight: 500; }
+    .panel h2 { margin: 0; font-size: 26px; }
+    .panel h3 { margin: 0; font-size: 20px; }
+    .subtle { margin: 5px 0; font-size: 13px; }
+
+    .energy-list { display: grid; gap: 9px; margin-top: 16px; }
+    .energy-option input, .chip input { position: absolute; opacity: 0; }
+
+    .energy-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .energy-option input:checked + .energy-card {
+      background: #f6f0fb;
+      border-color: #9c7ed0;
+    }
+
+    .energy-icon { font-size: 22px; }
+    .energy-copy { flex: 1; }
+    .energy-copy strong, .energy-copy small { display: block; }
+    .energy-copy small { color: var(--muted); font-size: 12px; }
+
+    .filters {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #f0e8e6;
+    }
+
+    .filter-heading h3 { font-size: 18px; }
+    .filter-heading span { color: var(--muted); font-size: 11px; }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .filter-group label.group-title {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { position: relative; }
+
+    .chip span {
+      display: inline-flex;
+      padding: 5px 10px;
+      min-height: 32px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: white;
+      color: #635d69;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .chip input:checked + span {
+      background: #eee7f6;
+      border-color: #b9a4d9;
+      color: #594479;
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: #7758a7;
+      color: white;
+      font-weight: 800;
+    }
+
+    .quiet { text-align: center; font-size: 11px; }
+
+    .side-panel { background: linear-gradient(160deg, #f3edf8, #fff9f4); }
+    .side-panel p { color: #6b6370; font-size: 13px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .screen-head {
+      align-items: flex-end;
+      margin: 8px 0 18px;
+    }
+
+    .screen-head h1 {
+      margin: 0;
+      font: 500 clamp(30px, 5vw, 43px)/1.05 var(--serif);
+    }
+
+    .screen-head p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+
+    .back-link {
+      border: 0;
+      background: none;
+      color: var(--lilac);
+      text-decoration: underline;
+    }
+
+    .suggestion {
+      padding: 22px;
+      border: 1px solid #e8dce9;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #efe8f7, #f9e8e7 58%, #fff4e3);
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: #ffffffb8;
+      font-size: 11px;
+    }
+
+    .suggestion h2 { margin: 16px 0 8px; font-size: 32px; }
+    .description { color: #615b69; font-size: 14px; }
+
+    .meta-row, .action-row, .tile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .meta {
+      padding: 8px 10px;
+      border: 1px solid #f0e5e5;
+      border-radius: 10px;
+      background: #fff9f4;
+      font-size: 11px;
+    }
+
+    .meta strong { display: block; }
+
+    .action-button, .mini-button {
+      padding: 9px 12px;
+      border: 1px solid #ded4e2;
+      border-radius: 11px;
+      background: white;
+      font-size: 12px;
+    }
+
+    .is-fav { color: #9d536b; background: #fff0f1; }
+
+    .alts { margin-top: 20px; }
+    .alt-list { display: grid; gap: 8px; }
+
+    .alt-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .alt-body { flex: 1; }
+    .alt-body strong, .alt-body small { display: block; }
+    .alt-body small { color: var(--muted); font-size: 11px; }
+
+    .activity-grid, .prefs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .activity-tile {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+    }
+
+    .tile-title { margin: 9px 0 4px; font-size: 18px; }
+    .activity-tile p, .prefs-block p { color: var(--muted); font-size: 12px; }
+
+    .edit-activity {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border: 1px solid #ded4e2;
+      border-radius: 10px;
+      background: #f6f0fb;
+      color: #594479;
+      font-size: 12px;
+    }
+
+    .form-panel { max-width: 700px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 800; }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .field textarea { min-height: 80px; }
+
+    .check-list { display: grid; gap: 8px; }
+    .check-row { display: flex; gap: 9px; align-items: center; font-size: 12px; }
+
+    .privacy-box { padding: 14px; border-radius: 14px; background: #f3edf6; }
+
+    .small-danger {
+      padding: 9px 11px;
+      border: 1px solid #e4c9d0;
+      border-radius: 10px;
+      background: #fff5f5;
+      color: #8f4c5f;
+    }
+
+    .empty-state {
+      padding: 35px 18px;
+      text-align: center;
+      border: 1px dashed #ddcedf;
+      border-radius: 20px;
+    }
+
+    .empty-state p { color: var(--muted); font-size: 13px; }
+    .footer-note { text-align: center; font-size: 11px; }
+
+    .toast {
+      position: fixed;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 15px;
+      border-radius: 25px;
+      background: #30283a;
+      color: white;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 10;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       display: flex;
       justify-content: center;
-      gap: 4px;
+      gap: 6px;
       padding: 8px;
-      background: #fffdfa;
-      border-top: 1px solid var(--ligne);
+      border-top: 1px solid var(--line);
+      background: #fffdfaf2;
+      z-index: 5;
     }
 
-    nav button {
+    .nav-button {
       flex: 1;
-      max-width: 170px;
-      padding: 8px 4px;
+      max-width: 160px;
+      padding: 7px 3px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       background: transparent;
-      color: var(--texte);
-      font-size: 12px;
+      color: #817986;
     }
 
-    nav button.active { background: #f0eaf6; color: var(--violet); }
+    .nav-button[aria-current="page"] { color: #6f529c; background: #f1eaf7; }
+    .nav-icon, .nav-text { display: block; }
+    .nav-text { font-size: 10px; }
 
-    form { display: grid; gap: 12px; }
-    label { display: grid; gap: 5px; font-weight: bold; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--ligne);
-      border-radius: 9px;
-      background: white;
+    @media (max-width: 760px) {
+      .shell { padding: 14px 14px 100px; }
+      .layout, .prefs-grid { grid-template-columns: 1fr; }
+      .side-panel { position: static; }
     }
 
-    textarea { min-height: 75px; }
-    .vide { padding: 25px; text-align: center; color: var(--gris); }
+    @media (max-width: 470px) {
+      .hero { padding: 22px 18px; }
+      .filter-grid, .form-grid, .activity-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .top-note { display: none; }
+      .nav-button { font-size: 11px; }
+    }
   </style>
 </head>
+
 <body>
-  <header>
-    <h1>✳ Menu Dopamine</h1>
-    <p>De petites idées à ton rythme, sans pression.</p>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#accueil" data-nav="home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span><strong>Menu Dopamine</strong><small>un petit menu pour toi</small></span>
+    </a>
+    <span class="top-note">✦ À ton rythme, sans pression</span>
   </header>
 
   <main>
-    <section class="page active" id="page-activites">
-      <h2>Mes activités</h2>
-      <p class="gris">Choisis une activité qui te fait envie aujourd’hui.</p>
-      <div id="liste-activites" class="activites"></div>
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <span class="eyebrow">Une petite chose à la fois</span>
+        <h1>De quoi aurais-tu besoin,<br>là, maintenant&nbsp;?</h1>
+        <p>Choisis l’énergie que tu as aujourd’hui. On te proposera une idée toute simple, juste pour ce moment.</p>
+        <span class="soft-note">☁ Tu peux aussi ne rien faire. C’est une option valable.</span>
+      </div>
+
+      <div class="layout">
+        <section class="panel">
+          <span class="step-label">01 · Ton énergie</span>
+          <h2>Comment tu te sens&nbsp;?</h2>
+          <p class="subtle">Pas besoin de réfléchir longtemps.</p>
+
+          <div class="energy-list">
+            <label class="energy-option"><input type="radio" name="energy" value="low" checked><span class="energy-card"><span class="energy-icon">🌙</span><span class="energy-copy"><strong>Très peu d’énergie</strong><small>Quelque chose de très doux</small></span></span></label>
+            <label class="energy-option"><input type="radio" name="energy" value="some"><span class="energy-card"><span class="energy-icon">🌿</span><span class="energy-copy"><strong>Un peu d’énergie</strong><small>J’ai un peu de disponibilité</small></span></span></label>
+            <label class="energy-option"><input type="radio" name="energy" value="boost"><span class="energy-card"><span class="energy-icon">☀️</span><span class="energy-copy"><strong>Besoin d’un petit élan</strong><small>Je veux me remettre en mouvement</small></span></span></label>
+            <label class="energy-option"><input type="radio" name="energy" value="unsure"><span class="energy-card"><span class="energy-icon">🫧</span><span class="energy-copy"><strong>Je ne sais pas</strong><small>Aide-moi à choisir doucement</small></span></span></label>
+          </div>
+
+          <div class="filters">
+            <div class="filter-heading"><h3>Quelques filtres, si tu veux</h3><span>Tout est facultatif</span></div>
+            <div class="filter-grid">
+              <div class="filter-group">
+                <label class="group-title">⏱ Le temps que tu as</label>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="time" value="any" checked><span>Peu importe</span></label>
+                  <label class="chip"><input type="radio" name="time" value="5"><span>5 min</span></label>
+                  <label class="chip"><input type="radio" name="time" value="10"><span>10 min</span></label>
+                  <label class="chip"><input type="radio" name="time" value="20"><span>20+ min</span></label>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label class="group-title">⌂ Où tu es</label>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="place" value="any" checked><span>Peu importe</span></label>
+                  <label class="chip"><input type="radio" name="place" value="home"><span>Chez moi</span></label>
+                  <label class="chip"><input type="radio" name="place" value="outside"><span>Dehors</span></label>
+                  <label class="chip"><input type="radio" name="place" value="work"><span>Au travail</span></label>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label class="group-title">♡ Avec qui</label>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="company" value="any" checked><span>Comme tu veux</span></label>
+                  <label class="chip"><input type="radio" name="company" value="alone"><span>Seul·e</span></label>
+                  <label class="chip"><input type="radio" name="company" value="others"><span>Avec d’autres</span></label>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label class="group-title">✿ Ton envie</label>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="kind" value="any" checked><span>Surprise</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="comfort"><span>Réconfort</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="move"><span>Bouger</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="create"><span>Créer</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="rest"><span>Repos</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="discover"><span>Découvrir / apprendre</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="connect"><span>Se relier aux autres</span></label>
+                  <label class="chip"><input type="radio" name="kind" value="fun"><span>S’amuser</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="primary" id="suggest-btn" type="button">✧ Voir une suggestion</button>
+          <p class="quiet">Une idée, pas une obligation. Tu peux en demander une autre.</p>
+        </section>
+
+        <aside class="panel side-panel">
+          <div style="font-size:38px;text-align:center">☁️</div>
+          <h3>Un rappel tout doux</h3>
+          <p>Pas besoin de « rentabiliser » ta journée. Une micro-pause compte aussi.</p>
+          <span class="pill-note">☾ Le repos est une activité aussi</span>
+        </aside>
+      </div>
     </section>
 
-    <section class="page" id="page-favoris">
-      <h2>Mes favoris</h2>
-      <div id="liste-favoris" class="activites"></div>
+    <section class="screen" id="screen-activities">
+      <div class="screen-head">
+        <div>
+          <span class="step-label">Ton menu personnel</span>
+          <h1>Mes activités</h1>
+          <p>Retrouve ici toutes les activités de l’application. Tu peux les modifier à tout moment.</p>
+        </div>
+      </div>
+      <div id="activities-content"></div>
     </section>
 
-    <section class="page" id="page-ajouter">
-      <h2>Ajouter une activité</h2>
-      <div class="carte">
-        <form id="formulaire">
-          <label>
-            Nom de l’activité
-            <input name="nom" required maxlength="70" placeholder="Ex. Arroser mes plantes">
-          </label>
+    <section class="screen" id="screen-suggestion">
+      <div class="screen-head">
+        <div>
+          <span class="step-label">Une idée pour maintenant</span>
+          <h1>Ta petite suggestion</h1>
+          <p>Prends ce qui te parle. Laisse le reste.</p>
+        </div>
+        <button class="back-link" type="button" data-nav="home">← Modifier mes choix</button>
+      </div>
+      <div id="suggestion-content" aria-live="polite"></div>
+    </section>
 
-          <label>
-            Description (facultatif)
-            <textarea name="description" maxlength="180" placeholder="À faire à ton rythme…"></textarea>
-          </label>
+    <section class="screen" id="screen-favorites">
+      <div class="screen-head">
+        <div>
+          <span class="step-label">À garder près de toi</span>
+          <h1>Mes favoris</h1>
+          <p>Les petites choses auxquelles tu aimes revenir.</p>
+        </div>
+      </div>
+      <div id="favorites-content"></div>
+    </section>
 
-          <label>
-            Catégorie
-            <select name="categorie">
-              <option>Réconfort</option>
-              <option>Bouger</option>
-              <option>Créer</option>
-              <option>Repos</option>
-              <option>Découvrir / apprendre</option>
-              <option>Se relier aux autres</option>
-              <option>S’amuser</option>
-            </select>
-          </label>
+    <section class="screen" id="screen-add">
+      <div class="screen-head">
+        <div>
+          <span class="step-label">Ton menu, tes idées</span>
+          <h1>Ajouter une activité</h1>
+          <p>Ajoute quelque chose qui te fait du bien — petit ou grand.</p>
+        </div>
+      </div>
 
-          <button class="bouton" type="submit">Ajouter à mes activités</button>
+      <section class="panel form-panel">
+        <form id="add-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="activity-name">Nom de l’activité</label>
+              <input id="activity-name" name="name" required maxlength="60" placeholder="ex. Arroser mes plantes">
+            </div>
+
+            <div class="field">
+              <label for="activity-emoji">Un petit symbole (facultatif)</label>
+              <input id="activity-emoji" name="emoji" maxlength="4" placeholder="🌱">
+            </div>
+
+            <div class="field full">
+              <label for="activity-description">Comment la faire, sans pression&nbsp;?</label>
+              <textarea id="activity-description" name="description" maxlength="180" placeholder="ex. M’occuper d’une plante, à mon rythme."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="activity-kind">Type</label>
+              <select id="activity-kind" name="kind">
+                <option value="comfort">Réconfort</option>
+                <option value="move">Bouger</option>
+                <option value="create">Créer</option>
+                <option value="rest">Repos</option>
+                <option value="discover">Découvrir / apprendre</option>
+                <option value="connect">Se relier aux autres</option>
+                <option value="fun">S’amuser</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="activity-time">Durée approximative</label>
+              <select id="activity-time" name="time">
+                <option value="5">5 minutes</option>
+                <option value="10" selected>10 minutes</option>
+                <option value="20">20 minutes</option>
+                <option value="30">30 minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="primary" type="submit">＋ Ajouter à mon menu</button>
         </form>
-      </div>
+      </section>
     </section>
 
-    <section class="page" id="page-preferences">
-      <h2>Préférences</h2>
-      <div class="carte">
-        <p>Les activités ajoutées et les favoris sont enregistrés dans ce navigateur, sur cet appareil.</p>
-        <button id="effacer" class="petit-bouton supprimer" type="button">Effacer mes activités ajoutées et favoris</button>
+    <section class="screen" id="screen-settings">
+      <div class="screen-head">
+        <div>
+          <span class="step-label">Ton espace</span>
+          <h1>Préférences</h1>
+          <p>Garde les suggestions adaptées à toi.</p>
+        </div>
       </div>
+
+      <div class="prefs-grid">
+        <section class="prefs-block">
+          <h2>Activités à éviter</h2>
+          <p>Tu peux masquer une activité. Elle ne sera plus proposée.</p>
+          <div class="check-list" id="excluded-list"></div>
+          <p id="excluded-empty">Aucune activité masquée pour le moment.</p>
+        </section>
+
+        <section class="prefs-block">
+          <h2>À propos de tes données</h2>
+          <p>Tout reste sur cet appareil, dans le stockage local de ton navigateur. Rien n’est envoyé ailleurs.</p>
+          <div class="privacy-box">
+            <strong>🔒 Privé par défaut</strong>
+            <p>Favoris, activités ajoutées et exclusions restent dans ce navigateur.</p>
+            <button class="small-danger" id="clear-data" type="button">Effacer toutes mes données</button>
+          </div>
+        </section>
+      </div>
+
+      <p class="footer-note">Menu Dopamine est un compagnon de petites idées, pas une liste à accomplir.</p>
     </section>
   </main>
+</div>
 
-  <nav aria-label="Navigation principale">
-    <button type="button" data-page="activites" class="active">☷<br>Mes activités</button>
-    <button type="button" data-page="favoris">♡<br>Favoris</button>
-    <button type="button" data-page="ajouter">＋<br>Ajouter</button>
-    <button type="button" data-page="preferences">⚙<br>Préférences</button>
-  </nav>
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <button class="nav-button" data-nav="home" aria-current="page" type="button">
+    <span class="nav-icon">⌂</span><span class="nav-text">Accueil</span>
+  </button>
+  <button class="nav-button" data-nav="activities" type="button">
+    <span class="nav-icon">☷</span><span class="nav-text">Mes activités</span>
+  </button>
+  <button class="nav-button" data-nav="favorites" type="button">
+    <span class="nav-icon">♡</span><span class="nav-text">Favoris</span>
+  </button>
+  <button class="nav-button" data-nav="add" type="button">
+    <span class="nav-icon">＋</span><span class="nav-text">Ajouter</span>
+  </button>
+  <button class="nav-button" data-nav="settings" type="button">
+    <span class="nav-icon">☷</span><span class="nav-text">Préférences</span>
+  </button>
+</nav>
 
-  <script>
-    "use strict";
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const categories = [
-      "Réconfort",
-      "Bouger",
-      "Créer",
-      "Repos",
-      "Découvrir / apprendre",
-      "Se relier aux autres",
-      "S’amuser"
-    ];
+<script>
+'use strict';
 
-    const activitesInitiales = [
-      { nom: "Tricot", categorie: "Créer", emoji: "🧶" },
-      { nom: "Lecture", categorie: "Découvrir / apprendre", emoji: "📖" },
-      { nom: "Bain, bougie et sels", categorie: "Réconfort", emoji: "🛁" },
-      { nom: "Soin du visage", categorie: "Réconfort", emoji: "🧴" },
-      { nom: "Créer un visuel Instagram", categorie: "Créer", emoji: "🎨" },
-      { nom: "Écriture", categorie: "Créer", emoji: "✍️" },
-      { nom: "Coloriage aux feutres", categorie: "Créer", emoji: "🖍️" },
-      { nom: "Décoration : composition de bouquet", categorie: "Créer", emoji: "💐" },
-      { nom: "Marche au parc", categorie: "Bouger", emoji: "🌳" },
-      { nom: "15 minutes d’étirements", categorie: "Bouger", emoji: "🌿" },
-      { nom: "Emmaüs ou brocante", categorie: "Découvrir / apprendre", emoji: "🏺" },
-      { nom: "Tester un nouveau coffee shop", categorie: "Découvrir / apprendre", emoji: "☕" },
-      { nom: "Puzzle", categorie: "S’amuser", emoji: "🧩" },
-      { nom: "Shopping d’inspiration déco", categorie: "Découvrir / apprendre", emoji: "🪴" },
-      { nom: "Seule à la maison", categorie: "Repos", emoji: "🏡" },
-      { nom: "Adornos tango", categorie: "Bouger", emoji: "💃" },
-      { nom: "Musculation", categorie: "Bouger", emoji: "🏋️" },
-      { nom: "Danse libre", categorie: "S’amuser", emoji: "🎶" },
-      { nom: "Atelier collectif de tricot", categorie: "Se relier aux autres", emoji: "🧶" },
-      { nom: "Atelier collectif de couture", categorie: "Se relier aux autres", emoji: "🪡" },
-      { nom: "Atelier collectif de tango", categorie: "Se relier aux autres", emoji: "💃" }
-    ].map((a, i) => ({ ...a, id: "base-" + i, description: "" }));
+(() => {
+  const STORE_KEY = 'menu-dopamine-v1';
 
-    const CLE = "menu-dopamine-donnees";
-    let donnees;
+  const kinds = {
+    comfort: 'Réconfort',
+    move: 'Bouger',
+    create: 'Créer',
+    rest: 'Repos',
+    discover: 'Découvrir / apprendre',
+    connect: 'Se relier aux autres',
+    fun: 'S’amuser'
+  };
 
+  const baseActivities = [
+    {id:'music',name:'Écouter une musique qui te fait du bien',emoji:'🎧',description:'Lance un morceau, une playlist ou un album qui te réconforte ou te met de bonne humeur.',time:5,kind:'comfort',energy:['low','some','boost','unsure'],places:['home','outside','work'],company:['alone','others']},
+    {id:'window',name:'Regarder dehors quelques instants',emoji:'🪟',description:'Observe le ciel, les arbres ou les passants. Tu n’as rien à faire d’autre.',time:5,kind:'rest',energy:['low','some','unsure'],places:['home','work'],company:['alone','others']},
+    {id:'tea',name:'Préparer une boisson réconfortante',emoji:'☕',description:'Fais-toi un thé, un café ou un verre d’eau, puis savoure la première gorgée.',time:10,kind:'comfort',energy:['low','some','boost','unsure'],places:['home','work'],company:['alone','others']},
+    {id:'stretch',name:'T’étirer tout doucement',emoji:'🌿',description:'Lève les bras, roule les épaules ou étire ton dos. Arrête dès que ton corps le souhaite.',time:5,kind:'move',energy:['some','boost','unsure'],places:['home','work','outside'],company:['alone','others']},
+    {id:'walk',name:'Faire un petit tour dehors',emoji:'🚶',description:'Marche quelques minutes à ton rythme, même juste jusqu’au coin de la rue et retour.',time:10,kind:'move',energy:['some','boost'],places:['outside'],company:['alone','others']},
+    {id:'doodle',name:'Gribouiller ou colorier librement',emoji:'🖍️',description:'Prends une feuille et laisse ta main faire des formes, sans chercher à faire joli.',time:10,kind:'create',energy:['low','some','unsure'],places:['home','work'],company:['alone','others']},
+    {id:'breath',name:'Faire une pause, les yeux fermés',emoji:'☁️',description:'Pose-toi quelques instants et laisse ta respiration suivre son propre rythme.',time:5,kind:'rest',energy:['low','some','unsure'],places:['home','work','outside'],company:['alone','others']},
+    {id:'message',name:'Envoyer un petit coucou à quelqu’un',emoji:'💌',description:'Envoie un message à une personne que tu apprécies. Un simple « je pensais à toi » suffit.',time:5,kind:'connect',energy:['some','boost','unsure'],places:['home','work','outside'],company:['alone']},
+    {id:'plants',name:'Dire bonjour à une plante',emoji:'🪴',description:'Arrose-la si elle en a besoin, ou prends simplement un instant pour la regarder.',time:5,kind:'comfort',energy:['low','some','unsure'],places:['home','work'],company:['alone','others']},
+    {id:'read',name:'Lire quelques pages ou quelques lignes',emoji:'📖',description:'Ouvre un livre, une BD ou un article qui t’intéresse. Tu peux t’arrêter après une page.',time:10,kind:'discover',energy:['low','some','unsure'],places:['home','work','outside'],company:['alone']},
+    {id:'dance',name:'Bouger sur une chanson',emoji:'💃',description:'Mets un morceau et bouge comme tu veux — même en restant assis·e.',time:5,kind:'fun',energy:['some','boost'],places:['home'],company:['alone','others']},
+    {id:'snack',name:'Prendre une collation',emoji:'🍊',description:'Choisis quelque chose qui te ferait plaisir et prends le temps de le savourer.',time:10,kind:'comfort',energy:['low','some','boost','unsure'],places:['home','work','outside'],company:['alone','others']},
+    {id:'photo',name:'Prendre une photo de quelque chose de joli',emoji:'📷',description:'Repère un détail qui attire ton regard et garde-le en image, juste pour toi.',time:10,kind:'create',energy:['some','boost','unsure'],places:['home','outside','work'],company:['alone','others']},
+    {id:'rest',name:'Ne rien faire pendant cinq minutes',emoji:'🛋️',description:'Installe-toi confortablement. Tu n’as pas à transformer ce moment en autre chose.',time:5,kind:'rest',energy:['low','some','unsure'],places:['home','work'],company:['alone','others']},
+    {id:'freshair',name:'Prendre un peu l’air',emoji:'🍃',description:'Ouvre une fenêtre ou sors quelques instants. Sens simplement l’air autour de toi.',time:5,kind:'rest',energy:['low','some','boost','unsure'],places:['home','outside','work'],company:['alone','others']},
+    {id:'write',name:'Écrire une pensée sur un papier',emoji:'✍️',description:'Note une chose qui te traverse l’esprit. Pas besoin de l’expliquer ni de la relire.',time:10,kind:'create',energy:['some','unsure'],places:['home','work'],company:['alone']},
+    {id:'shower',name:'Prendre une douche ou te rafraîchir le visage',emoji:'💧',description:'Laisse l’eau t’aider à changer doucement de rythme, sans te presser.',time:10,kind:'comfort',energy:['low','some','boost','unsure'],places:['home'],company:['alone']},
+    {id:'thanks',name:'Repérer une petite chose agréable',emoji:'✨',description:'Une texture douce, une lumière, une odeur… juste remarquer ce qui est là.',time:5,kind:'comfort',energy:['low','some','unsure'],places:['home','outside','work'],company:['alone','others']},
+    {id:'creative-time',name:'Créer quelque chose juste pour le plaisir',emoji:'🎨',description:'Dessine, cuisine, assemble ou bricole librement. Le résultat n’a pas besoin d’être utile ni terminé.',time:20,kind:'create',energy:['some','boost','unsure'],places:['home'],company:['alone','others']}
+  ];
+
+  const initial = {favorites: [], custom: [], excluded: [], edits: {}};
+
+  function load() {
     try {
-      donnees = JSON.parse(localStorage.getItem(CLE)) || { perso: [], favoris: [] };
-    } catch (erreur) {
-      donnees = { perso: [], favoris: [] };
+      const data = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (!data) return structuredClone(initial);
+
+      return {
+        favorites: Array.isArray(data.favorites) ? data.favorites : [],
+        custom: Array.isArray(data.custom) ? data.custom : [],
+        excluded: Array.isArray(data.excluded) ? data.excluded : [],
+        edits: data.edits && typeof data.edits === 'object' ? data.edits : {}
+      };
+    } catch {
+      return structuredClone(initial);
+    }
+  }
+
+  let state = load();
+  let current = null;
+  let recentIds = [];
+
+  const allActivities = () =>
+    [...baseActivities, ...state.custom].map(activity => ({
+      ...activity,
+      ...(state.edits[activity.id] || {})
+    }));
+
+  const byId = id => allActivities().find(activity => activity.id === id);
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+      '&': '&',
+      '<': '<',
+      '>': '>',
+      '"': '"',
+      "'": '''
+    })[character]);
+  }
+
+  function toast(message) {
+    const element = document.getElementById('toast');
+    element.textContent = message;
+    element.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => element.classList.remove('show'), 2500);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch {
+      toast('Le stockage local est indisponible dans ce navigateur.');
+    }
+  }
+
+  const screens = {
+    home: 'screen-home',
+    activities: 'screen-activities',
+    suggestion: 'screen-suggestion',
+    favorites: 'screen-favorites',
+    add: 'screen-add',
+    settings: 'screen-settings'
+  };
+
+  function go(where) {
+    document.querySelectorAll('.screen').forEach(screen => {
+      screen.classList.toggle('active', screen.id === screens[where]);
+    });
+
+    document.querySelectorAll('.nav-button').forEach(button => {
+      if (button.dataset.nav === where) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+
+    if (where === 'activities') renderActivities();
+    if (where === 'favorites') renderFavorites();
+    if (where === 'settings') renderSettings();
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(button => {
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      go(button.dataset.nav);
+    });
+  });
+
+  const chosen = name =>
+    document.querySelector(`input[name="${name}"]:checked`)?.value || 'any';
+
+  function filtered(excludeRecent = true) {
+    const energy = chosen('energy');
+    const time = chosen('time');
+    const place = chosen('place');
+    const company = chosen('company');
+    const kind = chosen('kind');
+
+    return allActivities().filter(activity =>
+      !state.excluded.includes(activity.id) &&
+      (!excludeRecent || !recentIds.includes(activity.id)) &&
+      (!activity.energy || activity.energy.includes(energy) || energy === 'unsure') &&
+      (time === 'any' || (time === '20' ? activity.time >= 20 : activity.time <= Number(time))) &&
+      (place === 'any' || !activity.places || activity.places.includes(place)) &&
+      (company === 'any' || !activity.company || activity.company.includes(company)) &&
+      (kind === 'any' || activity.kind === kind)
+    );
+  }
+
+  function pickSuggestion() {
+    let items = filtered(true);
+    if (!items.length) items = filtered(false);
+
+    if (!items.length) {
+      toast('Aucune idée avec ces filtres. Essaie « Peu importe ».');
+      return;
     }
 
-    if (!Array.isArray(donnees.perso)) donnees.perso = [];
-    if (!Array.isArray(donnees.favoris)) donnees.favoris = [];
+    current = items[Math.floor(Math.random() * items.length)];
+    recentIds.push(current.id);
+    if (recentIds.length > 5) recentIds.shift();
 
-    function sauvegarder() {
-      try {
-        localStorage.setItem(CLE, JSON.stringify(donnees));
-      } catch (erreur) {
-        alert("Le navigateur n’a pas pu enregistrer les modifications.");
-      }
-    }
+    renderSuggestion();
+    go('suggestion');
+  }
 
-    function echapper(texte) {
-      return String(texte).replace(/[&<>"']/g, caractere => ({
-        "&": "&",
-        "<": "<",
-        ">": ">",
-        '"': """,
-        "'": "'"
-      })[caractere]);
-    }
+  function favoriteButton(id) {
+    const favorite = state.favorites.includes(id);
+    return `<button type="button" class="action-button ${favorite ? 'is-fav' : ''}" data-favorite="${esc(id)}" aria-pressed="${favorite}">
+      ${favorite ? '♥ Enregistré' : '♡ Enregistrer'}
+    </button>`;
+  }
 
-    function toutesLesActivites() {
-      return [...activitesInitiales, ...donnees.perso];
-    }
+  function renderSuggestion() {
+    if (!current) return;
 
-    function carteActivite(activite, personnelle) {
-      const estFavori = donnees.favoris.includes(activite.id);
+    const panel = document.getElementById('suggestion-content');
 
-      return `
-        <article class="carte activite">
-          <div>${echapper(activite.emoji || "✨")} <span class="gris">${echapper(activite.categorie)}</span></div>
-          <h3>${echapper(activite.nom)}</h3>
-          <p>${echapper(activite.description || "À faire à ton rythme, sans pression.")}</p>
-          <div class="actions">
-            <button class="petit-bouton ${estFavori ? "favori" : ""}"
-              type="button" data-favori="${echapper(activite.id)}">
-              ${estFavori ? "♥ En favori" : "♡ Ajouter aux favoris"}
+    panel.innerHTML = `
+      <article class="suggestion">
+        <div class="suggestion-top">
+          <span class="tag">${esc(kinds[current.kind] || 'À ta façon')}</span>
+          <span>${esc(current.emoji || '✨')}</span>
+        </div>
+        <h2>${esc(current.name)}</h2>
+        <p class="description">${esc(current.description || 'Fais-le à ta manière, sans pression.')}</p>
+        <div class="meta-row">
+          <span class="meta"><strong>Durée</strong>Environ ${Number(current.time) || 10} min</span>
+        </div>
+        <div class="action-row">
+          <button type="button" class="action-button" id="another">↻ Une autre idée</button>
+          ${favoriteButton(current.id)}
+          <button type="button" class="action-button" data-exclude="${esc(current.id)}">Pas pour moi · masquer</button>
+        </div>
+      </article>
+      <div class="alts">
+        <h3>Ou peut-être…</h3>
+        <div class="alt-list" id="alt-list"></div>
+      </div>
+      <p class="footer-note">Tu peux aussi t’arrêter ici. Tu n’as rien à prouver.</p>`;
+
+    const alternatives = filtered(false)
+      .filter(activity => activity.id !== current.id)
+      .slice(0, 3);
+
+    document.getElementById('alt-list').innerHTML = alternatives.length
+      ? alternatives.map(activity => `
+          <button class="alt-card" type="button" data-pick="${esc(activity.id)}">
+            <span>${esc(activity.emoji || '✨')}</span>
+            <span class="alt-body">
+              <strong>${esc(activity.name)}</strong>
+              <small>${Number(activity.time) || 10} min · ${esc(kinds[activity.kind] || 'à ta façon')}</small>
+            </span>
+            →
+          </button>`).join('')
+      : '<p class="subtle">Pas d’autre proposition avec ces filtres pour le moment.</p>';
+
+    panel.querySelector('#another').addEventListener('click', pickSuggestion);
+
+    panel.querySelectorAll('[data-favorite]').forEach(button => {
+      button.addEventListener('click', () => toggleFavorite(button.dataset.favorite));
+    });
+
+    panel.querySelector('[data-exclude]').addEventListener('click', () => {
+      excludeActivity(current.id);
+    });
+
+    panel.querySelectorAll('[data-pick]').forEach(button => {
+      button.addEventListener('click', () => {
+        current = byId(button.dataset.pick);
+        renderSuggestion();
+      });
+    });
+  }
+
+  document.getElementById('suggest-btn').addEventListener('click', pickSuggestion);
+
+  function toggleFavorite(id) {
+    state.favorites = state.favorites.includes(id)
+      ? state.favorites.filter(item => item !== id)
+      : [...state.favorites, id];
+
+    save();
+
+    if (current?.id === id) renderSuggestion();
+    renderFavorites();
+
+    toast(state.favorites.includes(id)
+      ? 'Ajouté à tes favoris ♡'
+      : 'Retiré de tes favoris');
+  }
+
+  function excludeActivity(id) {
+    if (!state.excluded.includes(id)) state.excluded.push(id);
+    state.favorites = state.favorites.filter(item => item !== id);
+    save();
+    renderSettings();
+    pickSuggestion();
+  }
+
+  function tile(activity) {
+    return `<article class="activity-tile">
+      <div class="tile-top">
+        <span>${esc(activity.emoji || '✨')}</span>
+        ${favoriteButton(activity.id)}
+      </div>
+      <h2 class="tile-title">${esc(activity.name)}</h2>
+      <p>${esc(activity.description || 'À ton rythme, sans pression.')}<br>
+        <strong>${Number(activity.time) || 10} min · ${esc(kinds[activity.kind] || 'à ta façon')}</strong>
+      </p>
+      <div class="tile-actions">
+        <button class="mini-button" type="button" data-use="${esc(activity.id)}">✧ Me la proposer</button>
+      </div>
+    </article>`;
+  }
+
+  function renderFavorites() {
+    const root = document.getElementById('favorites-content');
+    const items = state.favorites.map(byId).filter(Boolean);
+
+    root.innerHTML = items.length
+      ? `<div class="activity-grid">${items.map(tile).join('')}</div>`
+      : `<div class="empty-state">
+          <div style="font-size:36px">♡</div>
+          <h2>Garde près de toi ce qui te fait du bien</h2>
+          <p>Enregistre une suggestion pour la retrouver ici.</p>
+        </div>`;
+
+    root.querySelectorAll('[data-favorite]').forEach(button => {
+      button.addEventListener('click', () => toggleFavorite(button.dataset.favorite));
+    });
+
+    root.querySelectorAll('[data-use]').forEach(button => {
+      button.addEventListener('click', () => {
+        current = byId(button.dataset.use);
+        renderSuggestion();
+        go('suggestion');
+      });
+    });
+  }
+
+  function renderActivities() {
+    const root = document.getElementById('activities-content');
+    const activities = allActivities();
+
+    root.innerHTML = `
+      <div class="activity-grid">
+        ${activities.map(activity => `
+          <article class="activity-tile">
+            <div class="tile-top">
+              <span>${esc(activity.emoji || '✨')}</span>
+              <span class="tag">${esc(kinds[activity.kind] || 'Activité')}</span>
+            </div>
+            <h2 class="tile-title">${esc(activity.name)}</h2>
+            <p>${esc(activity.description || 'À ton rythme, sans pression.')}</p>
+            <p><strong>Environ ${Number(activity.time) || 10} min</strong></p>
+            <button class="edit-activity" type="button" data-edit-activity="${esc(activity.id)}">
+              ✎ Modifier cette activité
             </button>
-            ${personnelle ? `<button class="petit-bouton supprimer" type="button" data-supprimer="${echapper(activite.id)}">Supprimer</button>` : ""}
-          </div>
-        </article>`;
+          </article>
+        `).join('')}
+      </div>`;
+
+    root.querySelectorAll('[data-edit-activity]').forEach(button => {
+      button.addEventListener('click', () => editActivity(button.dataset.editActivity));
+    });
+  }
+
+  function editActivity(id) {
+    const activity = byId(id);
+    if (!activity) return;
+
+    const name = prompt('Nom de l’activité :', activity.name);
+    if (name === null) return;
+
+    if (!name.trim()) {
+      alert('Le nom ne peut pas être vide.');
+      return;
     }
 
-    function afficherActivites() {
-      document.getElementById("liste-activites").innerHTML =
-        toutesLesActivites().map(a =>
-          carteActivite(a, a.id.startsWith("perso-"))
-        ).join("");
+    const description = prompt('Description de l’activité :', activity.description || '');
+    if (description === null) return;
+
+    const kindKeys = Object.keys(kinds);
+    const kindNames = kindKeys.map(key => kinds[key]);
+    const currentKindIndex = Math.max(0, kindKeys.indexOf(activity.kind));
+
+    const kindAnswer = prompt(
+      'Choisis le numéro du type :\n' +
+      kindNames.map((label, index) => `${index + 1}. ${label}`).join('\n'),
+      String(currentKindIndex + 1)
+    );
+
+    if (kindAnswer === null) return;
+
+    const kindIndex = Number(kindAnswer) - 1;
+    if (!Number.isInteger(kindIndex) || kindIndex < 0 || kindIndex >= kindKeys.length) {
+      alert('Numéro de type invalide. L’activité n’a pas été modifiée.');
+      return;
     }
 
-    function afficherFavoris() {
-      const favoris = donnees.favoris
-        .map(id => toutesLesActivites().find(a => a.id === id))
-        .filter(Boolean);
+    const timeAnswer = prompt('Durée approximative en minutes :', String(activity.time || 10));
+    if (timeAnswer === null) return;
 
-      document.getElementById("liste-favoris").innerHTML = favoris.length
-        ? favoris.map(a => carteActivite(a, a.id.startsWith("perso-"))).join("")
-        : '<p class="carte vide">Tu n’as pas encore de favoris. Tu peux en ajouter depuis « Mes activités ».</p>';
+    const time = Number(timeAnswer);
+    if (!Number.isFinite(time) || time < 1) {
+      alert('Indique une durée valide en minutes.');
+      return;
     }
 
-    function afficherPage(nom) {
-      document.querySelectorAll(".page").forEach(page => {
-        page.classList.toggle("active", page.id === "page-" + nom);
+    state.edits[id] = {
+      name: name.trim(),
+      description: description.trim(),
+      kind: kindKeys[kindIndex],
+      time
+    };
+
+    save();
+    renderActivities();
+    renderFavorites();
+
+    if (current?.id === id) {
+      current = byId(id);
+      renderSuggestion();
+    }
+
+    toast('Activité modifiée ✨');
+  }
+
+  function renderSettings() {
+    const root = document.getElementById('excluded-list');
+    const items = state.excluded.map(byId).filter(Boolean);
+
+    document.getElementById('excluded-empty').hidden = items.length > 0;
+
+    root.innerHTML = items.map(activity => `
+      <label class="check-row">
+        <input type="checkbox" checked data-restore="${esc(activity.id)}">
+        <span>${esc(activity.emoji || '✨')} ${esc(activity.name)}</span>
+      </label>
+    `).join('');
+
+    root.querySelectorAll('[data-restore]').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        state.excluded = state.excluded.filter(id => id !== checkbox.dataset.restore);
+        save();
+        renderSettings();
+        toast('Activité réactivée');
       });
+    });
+  }
 
-      document.querySelectorAll("nav button").forEach(bouton => {
-        bouton.classList.toggle("active", bouton.dataset.page === nom);
-      });
+  document.getElementById('add-form').addEventListener('submit', event => {
+    event.preventDefault();
 
-      if (nom === "favoris") afficherFavoris();
-      window.scrollTo(0, 0);
-    }
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get('name') || '').trim();
+    if (!name) return;
 
-    document.querySelector("nav").addEventListener("click", evenement => {
-      const bouton = evenement.target.closest("[data-page]");
-      if (bouton) afficherPage(bouton.dataset.page);
+    state.custom.push({
+      id: 'custom-' + Date.now().toString(36),
+      name,
+      emoji: String(form.get('emoji') || '').trim() || '✨',
+      description: String(form.get('description') || '').trim() || 'Fais-le à ta façon, sans pression.',
+      time: Number(form.get('time')) || 10,
+      kind: String(form.get('kind') || 'comfort'),
+      places: ['home', 'outside', 'work'],
+      company: ['alone', 'others'],
+      energy: ['low', 'some', 'boost', 'unsure']
     });
 
-    document.addEventListener("click", evenement => {
-      const boutonFavori = evenement.target.closest("[data-favori]");
-      if (boutonFavori) {
-        const id = boutonFavori.dataset.favori;
+    save();
+    event.currentTarget.reset();
+    document.getElementById('activity-time').value = '10';
+    toast('Activité ajoutée à ton menu ✨');
+    go('activities');
+  });
 
-        if (donnees.favoris.includes(id)) {
-          donnees.favoris = donnees.favoris.filter(favori => favori !== id);
-        } else {
-          donnees.favoris.push(id);
-        }
+  document.getElementById('clear-data').addEventListener('click', () => {
+    if (!confirm('Effacer les favoris, activités personnelles, modifications et exclusions enregistrés sur cet appareil ?')) return;
 
-        sauvegarder();
-        afficherActivites();
-        afficherFavoris();
-        return;
-      }
+    localStorage.removeItem(STORE_KEY);
+    state = structuredClone(initial);
+    current = null;
+    recentIds = [];
 
-      const boutonSupprimer = evenement.target.closest("[data-supprimer]");
-      if (boutonSupprimer) {
-        const id = boutonSupprimer.dataset.supprimer;
-        donnees.perso = donnees.perso.filter(a => a.id !== id);
-        donnees.favoris = donnees.favoris.filter(favori => favori !== id);
-        sauvegarder();
-        afficherActivites();
-        afficherFavoris();
-      }
-    });
+    renderSettings();
+    renderFavorites();
+    renderActivities();
+    toast('Tes données locales ont été effacées');
+  });
 
-    document.getElementById("formulaire").addEventListener("submit", evenement => {
-      evenement.preventDefault();
-
-      const formulaire = new FormData(evenement.currentTarget);
-      const nom = String(formulaire.get("nom")).trim();
-      if (!nom) return;
-
-      donnees.perso.push({
-        id: "perso-" + Date.now(),
-        nom: nom,
-        description: String(formulaire.get("description")).trim(),
-        categorie: String(formulaire.get("categorie")),
-        emoji: "✨"
-      });
-
-      sauvegarder();
-      evenement.currentTarget.reset();
-      afficherActivites();
-      afficherPage("activites");
-    });
-
-    document.getElementById("effacer").addEventListener("click", () => {
-      if (!confirm("Effacer les activités ajoutées et les favoris enregistrés sur cet appareil ?")) return;
-
-      donnees = { perso: [], favoris: [] };
-      sauvegarder();
-      afficherActivites();
-      afficherFavoris();
-      alert("C’est fait. Les activités préremplies sont conservées.");
-    });
-
-    afficherActivites();
-  </script>
+  renderActivities();
+})();
+</script>
 </body>
 </html>
