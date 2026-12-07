@@ -8,178 +8,404 @@
   <title>Menu Dopamine — de petites choses qui font du bien</title>
   <style>
     :root {
-      --paper: #fbf3ed; --ink: #292334; --muted: #766e79;
-      --lilac: #795bb5; --white: #fffdfa; --line: #e9dfe1;
+      --paper: #fbf3ed;
+      --ink: #292334;
+      --muted: #766e79;
+      --lilac: #795bb5;
+      --white: #fffdfa;
+      --line: #e9dfe1;
       --serif: Georgia, "Times New Roman", serif;
       --sans: "Avenir Next", Avenir, "Trebuchet MS", sans-serif;
     }
+
     * { box-sizing: border-box }
+
     body {
-      margin: 0; color: var(--ink); background: var(--paper);
-      font: 16px/1.5 var(--sans); min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.5 var(--sans);
+      min-height: 100vh;
     }
+
     button, input, select, textarea { font: inherit }
     button { color: inherit; cursor: pointer }
+
     button:focus-visible, input:focus-visible, select:focus-visible,
-    textarea:focus-visible { outline: 3px solid #8062be; outline-offset: 3px }
-    .shell { max-width: 1080px; margin: auto; padding: 20px 24px 100px }
+    textarea:focus-visible {
+      outline: 3px solid #8062be;
+      outline-offset: 3px;
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: auto;
+      padding: 20px 24px 100px;
+    }
+
     .topbar, .brand, .filter-heading, .screen-head, .suggestion-top,
-    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     .topbar { margin-bottom: 24px }
-    .brand { justify-content: flex-start; color: inherit; text-decoration: none }
-    .brand-mark { background: #e8dcf2; border-radius: 14px; padding: 8px 12px; font-size: 22px }
+
+    .brand {
+      justify-content: flex-start;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      background: #e8dcf2;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 22px;
+    }
+
     .brand strong, .brand small { display: block }
     .brand strong { font: 20px var(--serif) }
-    .brand small, .top-note, .subtle, .quiet, .footer-note { color: var(--muted) }
+
+    .brand small, .top-note, .subtle, .quiet, .footer-note {
+      color: var(--muted);
+    }
+
     .brand small { font-size: 11px }
     .top-note { font-size: 12px }
+
     .hero {
-      padding: 30px; border-radius: 26px; margin-bottom: 20px;
+      padding: 30px;
+      border-radius: 26px;
+      margin-bottom: 20px;
       background: linear-gradient(115deg,#f0e7f4,#fbebeb 55%,#f8e9d9);
     }
+
     .eyebrow, .step-label {
-      color: #765f8b; font-size: 11px; font-weight: 800;
-      letter-spacing: .13em; text-transform: uppercase;
+      color: #765f8b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
     }
-    .hero h1 { font: 500 clamp(36px,6vw,58px)/1.05 var(--serif); margin: 12px 0 }
+
+    .hero h1 {
+      font: 500 clamp(36px,6vw,58px)/1.05 var(--serif);
+      margin: 12px 0;
+    }
+
     .hero p { max-width: 600px; margin: 0; color: #635a69 }
+
     .soft-note, .pill-note {
-      display: inline-block; margin-top: 16px; padding: 8px 12px;
-      border-radius: 30px; background: #fff9f3; font-size: 12px;
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: #fff9f3;
+      font-size: 12px;
     }
-    .layout { display: grid; grid-template-columns: 1.35fr .8fr; gap: 20px; align-items: start }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr .8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
     .panel, .prefs-block {
-      padding: 22px; border: 1px solid #eee4e2; border-radius: 22px;
-      background: var(--white); box-shadow: 0 10px 30px #4a364c12;
+      padding: 22px;
+      border: 1px solid #eee4e2;
+      border-radius: 22px;
+      background: var(--white);
+      box-shadow: 0 10px 30px #4a364c12;
     }
+
     h2, h3 { font-family: var(--serif); font-weight: 500 }
     .panel h2 { margin: 0; font-size: 26px }
     .panel h3 { margin: 0; font-size: 20px }
     .subtle { margin: 5px 0; font-size: 13px }
+
     .energy-list { display: grid; gap: 9px; margin-top: 16px }
     .energy-option input, .chip input { position: absolute; opacity: 0 }
+
     .energy-card {
-      display: flex; align-items: center; gap: 12px; padding: 12px;
-      border: 1px solid var(--line); border-radius: 16px; cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      cursor: pointer;
     }
-    .energy-option input:checked + .energy-card { background: #f6f0fb; border-color: #9c7ed0 }
+
+    .energy-option input:checked + .energy-card {
+      background: #f6f0fb;
+      border-color: #9c7ed0;
+    }
+
     .energy-icon { font-size: 22px }
     .energy-copy { flex: 1 }
     .energy-copy strong, .energy-copy small { display: block }
     .energy-copy small { color: var(--muted); font-size: 12px }
-    .filters { margin-top: 22px; padding-top: 18px; border-top: 1px solid #f0e8e6 }
+
+    .filters {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #f0e8e6;
+    }
+
     .filter-heading h3 { font-size: 18px }
     .filter-heading span { color: var(--muted); font-size: 11px }
-    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px }
-    .filter-group label.group-title { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 800 }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .filter-group label.group-title {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
     .chips { display: flex; flex-wrap: wrap; gap: 6px }
     .chip { position: relative }
+
     .chip span {
-      display: inline-flex; padding: 5px 10px; min-height: 32px; align-items: center;
-      border: 1px solid var(--line); border-radius: 30px; background: white;
-      color: #635d69; font-size: 11px; cursor: pointer;
+      display: inline-flex;
+      padding: 5px 10px;
+      min-height: 32px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: white;
+      color: #635d69;
+      font-size: 11px;
+      cursor: pointer;
     }
-    .chip input:checked + span { background: #eee7f6; border-color: #b9a4d9; color: #594479 }
+
+    .chip input:checked + span {
+      background: #eee7f6;
+      border-color: #b9a4d9;
+      color: #594479;
+    }
+
     .primary {
-      width: 100%; margin-top: 18px; padding: 13px 18px; border: 0;
-      border-radius: 14px; background: #7758a7; color: white; font-weight: 800;
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: #7758a7;
+      color: white;
+      font-weight: 800;
     }
+
     .quiet { text-align: center; font-size: 11px }
     .side-panel { background: linear-gradient(160deg,#f3edf8,#fff9f4) }
     .side-panel p { color: #6b6370; font-size: 13px }
+
     .screen { display: none }
     .screen.active { display: block }
-    .screen-head { align-items: flex-end; margin: 8px 0 18px }
-    .screen-head h1 { margin: 0; font: 500 clamp(30px,5vw,43px)/1.05 var(--serif) }
+
+    .screen-head {
+      align-items: flex-end;
+      margin: 8px 0 18px;
+    }
+
+    .screen-head h1 {
+      margin: 0;
+      font: 500 clamp(30px,5vw,43px)/1.05 var(--serif);
+    }
+
     .screen-head p { margin: 7px 0 0; color: var(--muted); font-size: 13px }
-    .back-link { border: 0; background: none; color: var(--lilac); text-decoration: underline }
+
+    .back-link {
+      border: 0;
+      background: none;
+      color: var(--lilac);
+      text-decoration: underline;
+    }
+
     .suggestion {
-      padding: 22px; border: 1px solid #e8dce9; border-radius: 22px;
+      padding: 22px;
+      border: 1px solid #e8dce9;
+      border-radius: 22px;
       background: linear-gradient(145deg,#efe8f7,#f9e8e7 58%,#fff4e3);
     }
+
     .tag { padding: 6px 10px; border-radius: 20px; background: #ffffffb8; font-size: 11px }
     .suggestion h2 { margin: 16px 0 8px; font-size: 32px }
     .description { color: #615b69; font-size: 14px }
-    .meta-row, .action-row, .tile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
-    .meta { padding: 8px 10px; border: 1px solid #f0e5e5; border-radius: 10px; background: #fff9f4; font-size: 11px }
+
+    .meta-row, .action-row, .tile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .meta {
+      padding: 8px 10px;
+      border: 1px solid #f0e5e5;
+      border-radius: 10px;
+      background: #fff9f4;
+      font-size: 11px;
+    }
+
     .meta strong { display: block }
+
     .action-button, .mini-button {
-      padding: 9px 12px; border: 1px solid #ded4e2; border-radius: 11px; background: white;
+      padding: 9px 12px;
+      border: 1px solid #ded4e2;
+      border-radius: 11px;
+      background: white;
       font-size: 12px;
     }
+
     .is-fav { color: #9d536b; background: #fff0f1 }
     .alts { margin-top: 20px }
     .alt-list { display: grid; gap: 8px }
+
     .alt-card {
-      display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px;
-      text-align: left; border: 1px solid var(--line); border-radius: 14px; background: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
     }
+
     .alt-body { flex: 1 }
     .alt-body strong, .alt-body small { display: block }
     .alt-body small { color: var(--muted); font-size: 11px }
-    .activity-grid, .prefs-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
-    .activity-tile { padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: white }
+
+    .activity-grid, .prefs-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .activity-tile {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+    }
+
     .tile-title { margin: 9px 0 4px; font-size: 18px }
     .activity-tile p, .prefs-block p { color: var(--muted); font-size: 12px }
     .form-panel { max-width: 700px }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
     .field { display: grid; gap: 6px }
     .field.full { grid-column: 1 / -1 }
     .field label { font-size: 12px; font-weight: 800 }
+
     .field input, .field select, .field textarea {
-      width: 100%; padding: 11px; border: 1px solid var(--line); border-radius: 11px;
-      background: white; color: var(--ink);
+      width: 100%;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
     }
+
     .field textarea { min-height: 80px }
     .check-list { display: grid; gap: 8px }
     .check-row { display: flex; gap: 9px; align-items: center; font-size: 12px }
     .privacy-box { padding: 14px; border-radius: 14px; background: #f3edf6 }
-    .small-danger { padding: 9px 11px; border: 1px solid #e4c9d0; border-radius: 10px; background: #fff5f5; color: #8f4c5f }
-    .empty-state { padding: 35px 18px; text-align: center; border: 1px dashed #ddcedf; border-radius: 20px }
+
+    .small-danger {
+      padding: 9px 11px;
+      border: 1px solid #e4c9d0;
+      border-radius: 10px;
+      background: #fff5f5;
+      color: #8f4c5f;
+    }
+
+    .empty-state {
+      padding: 35px 18px;
+      text-align: center;
+      border: 1px dashed #ddcedf;
+      border-radius: 20px;
+    }
+
     .empty-state p { color: var(--muted); font-size: 13px }
     .footer-note { text-align: center; font-size: 11px }
+
     .toast {
-      position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%);
-      padding: 10px 15px; border-radius: 25px; background: #30283a; color: white;
-      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s;
+      position: fixed;
+      z-index: 1100;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 15px;
+      border-radius: 25px;
+      background: #30283a;
+      color: white;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
     }
+
     .toast.show { opacity: 1 }
+
+    /* Barre de navigation au-dessus du contenu et cliquable sur téléphone */
     .bottom-nav {
-  position: fixed;
-  z-index: 1000;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px;
-  border-top: 1px solid var(--line);
-  background: #fffdfaf2;
-  pointer-events: auto;
-}
+      position: fixed;
+      z-index: 1000;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+      border-top: 1px solid var(--line);
+      background: #fffdfaf2;
+      pointer-events: auto;
+    }
 
     .nav-button {
-  position: relative;
-  z-index: 1001;
-  flex: 1;
-  max-width: 160px;
-  padding: 7px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: #817986;
-  cursor: pointer;
-  touch-action: manipulation;
-}
+      position: relative;
+      z-index: 1001;
+      flex: 1;
+      max-width: 160px;
+      padding: 7px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #817986;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
     .nav-button[aria-current="page"] { color: #6f529c; background: #f1eaf7 }
     .nav-icon, .nav-text { display: block }
     .nav-text { font-size: 10px }
+
     @media (max-width: 760px) {
       .shell { padding: 14px 14px 100px }
       .layout, .prefs-grid { grid-template-columns: 1fr }
       .side-panel { position: static }
     }
+
     @media (max-width: 470px) {
       .hero { padding: 22px 18px }
       .filter-grid, .form-grid, .activity-grid { grid-template-columns: 1fr }
@@ -232,6 +458,7 @@
                   <label class="chip"><input type="radio" name="time" value="20"><span>20+ min</span></label>
                 </div>
               </div>
+
               <div class="filter-group">
                 <label class="group-title">⌂ Où tu es</label>
                 <div class="chips">
@@ -241,6 +468,7 @@
                   <label class="chip"><input type="radio" name="place" value="work"><span>Au travail</span></label>
                 </div>
               </div>
+
               <div class="filter-group">
                 <label class="group-title">♡ Avec qui</label>
                 <div class="chips">
@@ -249,6 +477,7 @@
                   <label class="chip"><input type="radio" name="company" value="others"><span>Avec d’autres</span></label>
                 </div>
               </div>
+
               <div class="filter-group">
                 <label class="group-title">✿ Ton envie</label>
                 <div class="chips">
@@ -280,42 +509,81 @@
 
     <section class="screen" id="screen-suggestion">
       <div class="screen-head">
-        <div><span class="step-label">Une idée pour maintenant</span><h1>Ta petite suggestion</h1><p>Prends ce qui te parle. Laisse le reste.</p></div>
+        <div>
+          <span class="step-label">Une idée pour maintenant</span>
+          <h1>Ta petite suggestion</h1>
+          <p>Prends ce qui te parle. Laisse le reste.</p>
+        </div>
         <button class="back-link" type="button" data-nav="home">← Modifier mes choix</button>
       </div>
       <div id="suggestion-content" aria-live="polite"></div>
     </section>
 
     <section class="screen" id="screen-favorites">
-      <div class="screen-head"><div><span class="step-label">À garder près de toi</span><h1>Mes favoris</h1><p>Les petites choses auxquelles tu aimes revenir.</p></div></div>
+      <div class="screen-head">
+        <div>
+          <span class="step-label">À garder près de toi</span>
+          <h1>Mes favoris</h1>
+          <p>Les petites choses auxquelles tu aimes revenir.</p>
+        </div>
+      </div>
       <div id="favorites-content"></div>
     </section>
 
     <section class="screen" id="screen-myactivities">
       <div class="screen-head">
-        <div><span class="step-label">Ton menu, tes idées</span><h1>Mes activités</h1><p>Toutes tes idées réunies au même endroit.</p></div>
+        <div>
+          <span class="step-label">Ton menu, tes idées</span>
+          <h1>Mes activités</h1>
+          <p>Toutes tes idées réunies au même endroit.</p>
+        </div>
       </div>
       <div id="myactivities-content"></div>
     </section>
 
     <section class="screen" id="screen-add">
-      <div class="screen-head"><div><span class="step-label">Ton menu, tes idées</span><h1>Ajouter une activité</h1><p>Ajoute quelque chose qui te fait du bien — petit ou grand.</p></div></div>
+      <div class="screen-head">
+        <div>
+          <span class="step-label">Ton menu, tes idées</span>
+          <h1>Ajouter une activité</h1>
+          <p>Ajoute quelque chose qui te fait du bien — petit ou grand.</p>
+        </div>
+      </div>
       <section class="panel form-panel">
         <form id="add-form">
           <div class="form-grid">
-            <div class="field"><label for="activity-name">Nom de l’activité</label><input id="activity-name" name="name" required maxlength="60" placeholder="ex. Arroser mes plantes"></div>
-            <div class="field"><label for="activity-emoji">Un petit symbole (facultatif)</label><input id="activity-emoji" name="emoji" maxlength="4" placeholder="🌱"></div>
-            <div class="field full"><label for="activity-description">Comment la faire, sans pression&nbsp;?</label><textarea id="activity-description" name="description" maxlength="180" placeholder="ex. M’occuper d’une plante, à mon rythme."></textarea></div>
-            <div class="field"><label for="activity-kind">Type</label>
+            <div class="field">
+              <label for="activity-name">Nom de l’activité</label>
+              <input id="activity-name" name="name" required maxlength="60" placeholder="ex. Arroser mes plantes">
+            </div>
+            <div class="field">
+              <label for="activity-emoji">Un petit symbole (facultatif)</label>
+              <input id="activity-emoji" name="emoji" maxlength="4" placeholder="🌱">
+            </div>
+            <div class="field full">
+              <label for="activity-description">Comment la faire, sans pression&nbsp;?</label>
+              <textarea id="activity-description" name="description" maxlength="180" placeholder="ex. M’occuper d’une plante, à mon rythme."></textarea>
+            </div>
+            <div class="field">
+              <label for="activity-kind">Type</label>
               <select id="activity-kind" name="kind">
-                <option value="comfort">Réconfort</option><option value="move">Bouger</option>
-                <option value="create">Créer</option><option value="rest">Repos</option>
+                <option value="comfort">Réconfort</option>
+                <option value="move">Bouger</option>
+                <option value="create">Créer</option>
+                <option value="rest">Repos</option>
                 <option value="discover">Découvrir / apprendre</option>
-                <option value="connect">Se relier aux autres</option><option value="fun">S’amuser</option>
+                <option value="connect">Se relier aux autres</option>
+                <option value="fun">S’amuser</option>
               </select>
             </div>
-            <div class="field"><label for="activity-time">Durée approximative</label>
-              <select id="activity-time" name="time"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select>
+            <div class="field">
+              <label for="activity-time">Durée approximative</label>
+              <select id="activity-time" name="time">
+                <option value="5">5 minutes</option>
+                <option value="10" selected>10 minutes</option>
+                <option value="20">20 minutes</option>
+                <option value="30">30 minutes</option>
+              </select>
             </div>
           </div>
           <button class="primary" type="submit">＋ Ajouter à mon menu</button>
@@ -324,10 +592,29 @@
     </section>
 
     <section class="screen" id="screen-settings">
-      <div class="screen-head"><div><span class="step-label">Ton espace</span><h1>Préférences</h1><p>Garde les suggestions adaptées à toi.</p></div></div>
+      <div class="screen-head">
+        <div>
+          <span class="step-label">Ton espace</span>
+          <h1>Préférences</h1>
+          <p>Garde les suggestions adaptées à toi.</p>
+        </div>
+      </div>
       <div class="prefs-grid">
-        <section class="prefs-block"><h2>Activités à éviter</h2><p>Tu peux masquer une activité. Elle ne sera plus proposée.</p><div class="check-list" id="excluded-list"></div><p id="excluded-empty">Aucune activité masquée pour le moment.</p></section>
-        <section class="prefs-block"><h2>À propos de tes données</h2><p>Tout reste sur cet appareil, dans le stockage local de ton navigateur. Rien n’est envoyé ailleurs.</p><div class="privacy-box"><strong>🔒 Privé par défaut</strong><p>Favoris, activités ajoutées et exclusions restent dans ce navigateur.</p><button class="small-danger" id="clear-data" type="button">Effacer toutes mes données</button></div></section>
+        <section class="prefs-block">
+          <h2>Activités à éviter</h2>
+          <p>Tu peux masquer une activité. Elle ne sera plus proposée.</p>
+          <div class="check-list" id="excluded-list"></div>
+          <p id="excluded-empty">Aucune activité masquée pour le moment.</p>
+        </section>
+        <section class="prefs-block">
+          <h2>À propos de tes données</h2>
+          <p>Tout reste sur cet appareil, dans le stockage local de ton navigateur. Rien n’est envoyé ailleurs.</p>
+          <div class="privacy-box">
+            <strong>🔒 Privé par défaut</strong>
+            <p>Favoris, activités ajoutées et exclusions restent dans ce navigateur.</p>
+            <button class="small-danger" id="clear-data" type="button">Effacer toutes mes données</button>
+          </div>
+        </section>
       </div>
       <p class="footer-note">Menu Dopamine est un compagnon de petites idées, pas une liste à accomplir.</p>
     </section>
@@ -341,6 +628,7 @@
   <button class="nav-button" data-nav="add"><span class="nav-icon">＋</span><span class="nav-text">Ajouter</span></button>
   <button class="nav-button" data-nav="settings"><span class="nav-icon">⚙</span><span class="nav-text">Préférences</span></button>
 </nav>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -349,8 +637,13 @@
 (() => {
   const STORE_KEY = 'menu-dopamine-v1';
   const kinds = {
-    comfort: 'Réconfort', move: 'Bouger', create: 'Créer', rest: 'Repos',
-    discover: 'Découvrir / apprendre', connect: 'Se relier aux autres', fun: 'S’amuser'
+    comfort: 'Réconfort',
+    move: 'Bouger',
+    create: 'Créer',
+    rest: 'Repos',
+    discover: 'Découvrir / apprendre',
+    connect: 'Se relier aux autres',
+    fun: 'S’amuser'
   };
 
   const baseActivities = [
@@ -415,11 +708,8 @@
     });
   });
 
-  const initial = {favorites:[], custom:[], excluded:[]};
-
-  function cloneInitial() {
-    return {favorites:[], custom:[], excluded:[]};
-  }
+  const STORE_KEY_UNUSED = 'unused';
+  const cloneInitial = () => ({favorites:[], custom:[], excluded:[]});
 
   function load() {
     try {
@@ -434,19 +724,27 @@
     }
   }
 
-  let state = load(), current = null, recentIds = [];
+  let state = load();
+  let current = null;
+  let recentIds = [];
+
   const allActivities = () => [...baseActivities, ...state.custom];
-  const byId = id => allActivities().find(a => a.id === id);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({
-    '&':'&','<':'<','>':'>','"':'"',"'":'''
-  })[c]);
+  const byId = id => allActivities().find(activity => activity.id === id);
+
+  const esc = value => String(value).replace(/[&<>"']/g, character => ({
+    '&':'&',
+    '<':'<',
+    '>':'>',
+    '"':'"',
+    "'":'''
+  })[character]);
 
   function toast(message) {
-    const el = document.getElementById('toast');
-    el.textContent = message;
-    el.classList.add('show');
+    const element = document.getElementById('toast');
+    element.textContent = message;
+    element.classList.add('show');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => el.classList.remove('show'), 2500);
+    toast.timer = setTimeout(() => element.classList.remove('show'), 2500);
   }
 
   function save() {
@@ -470,18 +768,27 @@
     document.querySelectorAll('.screen').forEach(screen => {
       screen.classList.toggle('active', screen.id === screens[where]);
     });
+
     document.querySelectorAll('.nav-button').forEach(button => {
-      if (button.dataset.nav === where) button.setAttribute('aria-current','page');
-      else button.removeAttribute('aria-current');
+      if (button.dataset.nav === where) {
+        button.setAttribute('aria-current', 'page');
+      } else {
+        button.removeAttribute('aria-current');
+      }
     });
+
     if (where === 'favorites') renderFavorites();
     if (where === 'myactivities') renderMyActivities();
     if (where === 'settings') renderSettings();
-    window.scrollTo({top:0,behavior:'smooth'});
+
+    window.scrollTo({top:0, behavior:'smooth'});
   }
 
   document.querySelectorAll('[data-nav]').forEach(button => {
-    button.addEventListener('click', () => go(button.dataset.nav));
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      go(button.dataset.nav);
+    });
   });
 
   const chosen = name =>
@@ -556,7 +863,10 @@
       </div>
       <p class="footer-note">Tu peux aussi t’arrêter ici. Tu n’as rien à prouver.</p>`;
 
-    const alternatives = filtered(false).filter(activity => activity.id !== current.id).slice(0,3);
+    const alternatives = filtered(false)
+      .filter(activity => activity.id !== current.id)
+      .slice(0, 3);
+
     document.getElementById('alt-list').innerHTML = alternatives.length
       ? alternatives.map(activity => `
         <button class="alt-card" type="button" data-pick="${esc(activity.id)}">
@@ -569,10 +879,15 @@
       : '<p class="subtle">Pas d’autre proposition avec ces filtres pour le moment.</p>';
 
     panel.querySelector('#another').addEventListener('click', pickSuggestion);
+
     panel.querySelectorAll('[data-favorite]').forEach(button => {
       button.addEventListener('click', () => toggleFavorite(button.dataset.favorite));
     });
-    panel.querySelector('[data-exclude]').addEventListener('click', () => excludeActivity(current.id));
+
+    panel.querySelector('[data-exclude]').addEventListener('click', () => {
+      excludeActivity(current.id);
+    });
+
     panel.querySelectorAll('[data-pick]').forEach(button => {
       button.addEventListener('click', () => {
         current = byId(button.dataset.pick);
@@ -622,6 +937,7 @@
     root.querySelectorAll('[data-favorite]').forEach(button => {
       button.addEventListener('click', () => toggleFavorite(button.dataset.favorite));
     });
+
     root.querySelectorAll('[data-use]').forEach(button => {
       button.addEventListener('click', () => {
         current = byId(button.dataset.use);
@@ -732,6 +1048,7 @@
 
   document.getElementById('clear-data').addEventListener('click', () => {
     if (!confirm('Effacer les favoris, activités personnelles et exclusions enregistrés sur cet appareil ?')) return;
+
     localStorage.removeItem(STORE_KEY);
     state = cloneInitial();
     current = null;
