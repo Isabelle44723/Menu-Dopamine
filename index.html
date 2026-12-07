@@ -8,7 +8,7 @@
   <style>
     :root {
       --fond: #fbf3ed;
-      --blanc: #fffdfa;
+      --carte: #fffdfa;
       --texte: #292334;
       --gris: #766e79;
       --violet: #795bb5;
@@ -19,7 +19,7 @@
 
     body {
       margin: 0;
-      padding: 0 0 85px;
+      padding-bottom: 78px;
       background: var(--fond);
       color: var(--texte);
       font: 16px/1.5 Arial, sans-serif;
@@ -32,45 +32,69 @@
     }
 
     header h1 { margin-bottom: 0; font-family: Georgia, serif; }
-    header p, .muted { color: var(--gris); }
+    header p, .gris { color: var(--gris); }
 
     .page { display: none; }
     .page.active { display: block; }
 
-    .panel, .activity, .hero {
+    .carte {
       margin: 12px 0;
       padding: 18px;
+      background: var(--carte);
       border: 1px solid var(--ligne);
-      border-radius: 18px;
-      background: var(--blanc);
+      border-radius: 16px;
     }
 
-    .hero { background: linear-gradient(120deg, #f0e7f4, #fbebeb, #f8e9d9); }
-    .hero h2 { font: 30px Georgia, serif; }
-    h2, h3 { font-family: Georgia, serif; }
-
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-
-    .button, .small-button {
-      padding: 10px 14px;
-      border: 0;
-      border-radius: 11px;
-      background: var(--violet);
-      color: white;
-    }
-
-    .small-button { background: #f0eaf6; color: #594479; }
-
-    .activity-list {
+    .activites {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
     }
 
-    .activity h3 { margin: 6px 0; }
-    .activity p { color: var(--gris); font-size: 14px; }
-    .activity-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .activite h3 { margin: 5px 0; font-family: Georgia, serif; }
+    .activite p { color: var(--gris); font-size: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .bouton, .petit-bouton {
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--violet);
+      color: white;
+    }
+
+    .petit-bouton { background: #f0eaf6; color: #594479; }
+    .favori { color: #a14f6b; }
+    .supprimer { color: #8f4c5f; background: #fff0f0; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+      background: #fffdfa;
+      border-top: 1px solid var(--ligne);
+    }
+
+    nav button {
+      flex: 1;
+      max-width: 170px;
+      padding: 8px 4px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--texte);
+      font-size: 12px;
+    }
+
+    nav button.active { background: #f0eaf6; color: var(--violet); }
 
     form { display: grid; gap: 12px; }
     label { display: grid; gap: 5px; font-weight: bold; }
@@ -78,100 +102,49 @@
       width: 100%;
       padding: 10px;
       border: 1px solid var(--ligne);
-      border-radius: 10px;
+      border-radius: 9px;
       background: white;
     }
+
     textarea { min-height: 75px; }
-
-    nav {
-      position: fixed;
-      z-index: 2;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-      padding: 7px 3px;
-      border-top: 1px solid var(--ligne);
-      background: #fffdfa;
-    }
-
-    nav button {
-      flex: 1;
-      max-width: 160px;
-      min-width: 0;
-      min-height: 50px;
-      padding: 4px 2px;
-      border: 0;
-      border-radius: 10px;
-      background: transparent;
-      color: #6f6874;
-      touch-action: manipulation;
-    }
-
-    nav button.active { background: #f0eaf6; color: #594479; }
-    nav span { display: block; }
-    nav .label { font-size: 10px; }
-
-    @media (max-width: 430px) {
-      header { padding: 12px 14px; }
-      main { padding: 8px 14px; }
-    }
+    .vide { padding: 25px; text-align: center; color: var(--gris); }
   </style>
 </head>
 <body>
   <header>
     <h1>✳ Menu Dopamine</h1>
-    <p>Un petit menu d’activités, à ton rythme et sans pression.</p>
+    <p>De petites idées à ton rythme, sans pression.</p>
   </header>
 
   <main>
-    <section class="page active" id="page-accueil">
-      <div class="hero">
-        <p>Une petite chose à la fois</p>
-        <h2>De quoi aurais-tu besoin aujourd’hui&nbsp;?</h2>
-        <p>Choisis une activité selon ton envie du moment. Tu peux aussi ne rien faire.</p>
-      </div>
-
-      <div class="panel">
-        <label for="type-filtre">Choisir un type d’activité</label>
-        <select id="type-filtre">
-          <option value="">Toutes les activités</option>
-          <option>Réconfort</option>
-          <option>Bouger</option>
-          <option>Créer</option>
-          <option>Repos</option>
-          <option>Découvrir / apprendre</option>
-          <option>Se relier aux autres</option>
-          <option>S’amuser</option>
-        </select>
-        <p><button class="button" id="suggestion" type="button">✧ Choisir une activité pour moi</button></p>
-        <div id="suggestion-result"></div>
-      </div>
+    <section class="page active" id="page-activites">
+      <h2>Mes activités</h2>
+      <p class="gris">Choisis une activité qui te fait envie aujourd’hui.</p>
+      <div id="liste-activites" class="activites"></div>
     </section>
 
-    <section class="page" id="page-mes-activites">
-      <h2>Mes activités</h2>
-      <p class="muted">Tes idées réunies au même endroit.</p>
-      <div id="liste-activites" class="activity-list"></div>
+    <section class="page" id="page-favoris">
+      <h2>Mes favoris</h2>
+      <div id="liste-favoris" class="activites"></div>
     </section>
 
     <section class="page" id="page-ajouter">
       <h2>Ajouter une activité</h2>
-      <div class="panel">
+      <div class="carte">
         <form id="formulaire">
-          <label>Nom de l’activité
+          <label>
+            Nom de l’activité
             <input name="nom" required maxlength="70" placeholder="Ex. Arroser mes plantes">
           </label>
-          <label>Un emoji (facultatif)
-            <input name="emoji" maxlength="4" placeholder="✨">
+
+          <label>
+            Description (facultatif)
+            <textarea name="description" maxlength="180" placeholder="À faire à ton rythme…"></textarea>
           </label>
-          <label>Description (facultative)
-            <textarea name="description" maxlength="180" placeholder="Une petite description, sans pression."></textarea>
-          </label>
-          <label>Type
-            <select name="type">
+
+          <label>
+            Catégorie
+            <select name="categorie">
               <option>Réconfort</option>
               <option>Bouger</option>
               <option>Créer</option>
@@ -181,213 +154,212 @@
               <option>S’amuser</option>
             </select>
           </label>
-          <button class="button" type="submit">＋ Ajouter à mes activités</button>
+
+          <button class="bouton" type="submit">Ajouter à mes activités</button>
         </form>
       </div>
     </section>
 
-    <section class="page" id="page-favoris">
-      <h2>Mes favoris</h2>
-      <p class="muted">Les activités que tu as enregistrées.</p>
-      <div id="liste-favoris" class="activity-list"></div>
-    </section>
-
     <section class="page" id="page-preferences">
       <h2>Préférences</h2>
-      <div class="panel">
-        <p>Les activités ajoutées et tes favoris sont enregistrés dans ce navigateur.</p>
-        <button class="small-button" id="effacer" type="button">Effacer mes activités et favoris</button>
+      <div class="carte">
+        <p>Les activités ajoutées et les favoris sont enregistrés dans ce navigateur, sur cet appareil.</p>
+        <button id="effacer" class="petit-bouton supprimer" type="button">Effacer mes activités ajoutées et favoris</button>
       </div>
     </section>
   </main>
 
   <nav aria-label="Navigation principale">
-    <button type="button" data-page="accueil" class="active"><span>⌂</span><span class="label">Accueil</span></button>
-    <button type="button" data-page="mes-activites"><span>☷</span><span class="label">Mes activités</span></button>
-    <button type="button" data-page="ajouter"><span>＋</span><span class="label">Ajouter</span></button>
-    <button type="button" data-page="favoris"><span>♡</span><span class="label">Favoris</span></button>
-    <button type="button" data-page="preferences"><span>⚙</span><span class="label">Préférences</span></button>
+    <button type="button" data-page="activites" class="active">☷<br>Mes activités</button>
+    <button type="button" data-page="favoris">♡<br>Favoris</button>
+    <button type="button" data-page="ajouter">＋<br>Ajouter</button>
+    <button type="button" data-page="preferences">⚙<br>Préférences</button>
   </nav>
 
   <script>
-    (() => {
-      const cle = "menu-dopamine-donnees-v3";
+    "use strict";
 
-      const activitesInitiales = [
-        ["Tricot", "🧶", "Créer", "Un moment créatif, à ton rythme."],
-        ["Lecture", "📖", "Découvrir / apprendre", "Lire quelques pages ou quelques lignes."],
-        ["Bain, bougie et sels", "🛁", "Réconfort", "Prendre un moment doux pour toi."],
-        ["Soin visage", "🧖", "Réconfort", "Faire un soin tranquillement."],
-        ["Créer visuel Instagram", "🎨", "Créer", "Imaginer ou créer un visuel."],
-        ["Écriture", "✍️", "Créer", "Écrire librement, sans objectif."],
-        ["Coloriage feutre", "🖍️", "Créer", "Colorier quelques formes ou dessins."],
-        ["Décoration : composition bouquet", "💐", "Créer", "Composer un bouquet à ta façon."],
-        ["Marche parc", "🌳", "Bouger", "Faire un petit tour dans un parc."],
-        ["15 min étirements", "🧘", "Bouger", "T’étirer doucement pendant quinze minutes."],
-        ["Emmaüs, brocante", "🏺", "Découvrir / apprendre", "Flâner et découvrir des objets."],
-        ["Tester nouveau coffee shop", "☕", "Découvrir / apprendre", "Découvrir un nouveau café."],
-        ["Puzzle", "🧩", "S’amuser", "Assembler quelques pièces, sans se presser."],
-        ["Shopping inspi déco", "🪞", "Découvrir / apprendre", "Chercher des idées de décoration."],
-        ["Seule à la maison", "🏡", "Repos", "Profiter d’un moment tranquille chez toi."],
-        ["Adornos tango", "💃", "S’amuser", "Pratiquer quelques adornos de tango."],
-        ["Musculation", "🏋️", "Bouger", "Faire une séance adaptée à ton énergie."],
-        ["Danse libre", "💃", "S’amuser", "Bouger librement sur une chanson."],
-        ["Ateliers collectifs : tricot", "🧶", "Se relier aux autres", "Partager un atelier tricot."],
-        ["Ateliers collectifs : couture", "🪡", "Se relier aux autres", "Partager un atelier couture."],
-        ["Ateliers collectifs : tango", "🕺", "Se relier aux autres", "Partager un atelier tango."]
-      ].map((a, i) => ({
-        id: "initial-" + i, nom: a[0], emoji: a[1], type: a[2], description: a[3]
-      }));
+    const categories = [
+      "Réconfort",
+      "Bouger",
+      "Créer",
+      "Repos",
+      "Découvrir / apprendre",
+      "Se relier aux autres",
+      "S’amuser"
+    ];
 
-      let donnees;
+    const activitesInitiales = [
+      { nom: "Tricot", categorie: "Créer", emoji: "🧶" },
+      { nom: "Lecture", categorie: "Découvrir / apprendre", emoji: "📖" },
+      { nom: "Bain, bougie et sels", categorie: "Réconfort", emoji: "🛁" },
+      { nom: "Soin du visage", categorie: "Réconfort", emoji: "🧴" },
+      { nom: "Créer un visuel Instagram", categorie: "Créer", emoji: "🎨" },
+      { nom: "Écriture", categorie: "Créer", emoji: "✍️" },
+      { nom: "Coloriage aux feutres", categorie: "Créer", emoji: "🖍️" },
+      { nom: "Décoration : composition de bouquet", categorie: "Créer", emoji: "💐" },
+      { nom: "Marche au parc", categorie: "Bouger", emoji: "🌳" },
+      { nom: "15 minutes d’étirements", categorie: "Bouger", emoji: "🌿" },
+      { nom: "Emmaüs ou brocante", categorie: "Découvrir / apprendre", emoji: "🏺" },
+      { nom: "Tester un nouveau coffee shop", categorie: "Découvrir / apprendre", emoji: "☕" },
+      { nom: "Puzzle", categorie: "S’amuser", emoji: "🧩" },
+      { nom: "Shopping d’inspiration déco", categorie: "Découvrir / apprendre", emoji: "🪴" },
+      { nom: "Seule à la maison", categorie: "Repos", emoji: "🏡" },
+      { nom: "Adornos tango", categorie: "Bouger", emoji: "💃" },
+      { nom: "Musculation", categorie: "Bouger", emoji: "🏋️" },
+      { nom: "Danse libre", categorie: "S’amuser", emoji: "🎶" },
+      { nom: "Atelier collectif de tricot", categorie: "Se relier aux autres", emoji: "🧶" },
+      { nom: "Atelier collectif de couture", categorie: "Se relier aux autres", emoji: "🪡" },
+      { nom: "Atelier collectif de tango", categorie: "Se relier aux autres", emoji: "💃" }
+    ].map((a, i) => ({ ...a, id: "base-" + i, description: "" }));
+
+    const CLE = "menu-dopamine-donnees";
+    let donnees;
+
+    try {
+      donnees = JSON.parse(localStorage.getItem(CLE)) || { perso: [], favoris: [] };
+    } catch (erreur) {
+      donnees = { perso: [], favoris: [] };
+    }
+
+    if (!Array.isArray(donnees.perso)) donnees.perso = [];
+    if (!Array.isArray(donnees.favoris)) donnees.favoris = [];
+
+    function sauvegarder() {
       try {
-        donnees = JSON.parse(localStorage.getItem(cle)) || { perso: [], favoris: [] };
-      } catch {
-        donnees = { perso: [], favoris: [] };
+        localStorage.setItem(CLE, JSON.stringify(donnees));
+      } catch (erreur) {
+        alert("Le navigateur n’a pas pu enregistrer les modifications.");
       }
-      if (!Array.isArray(donnees.perso)) donnees.perso = [];
-      if (!Array.isArray(donnees.favoris)) donnees.favoris = [];
+    }
 
-      const echapper = texte => String(texte).replace(/[&<>"']/g, caractere => ({
+    function echapper(texte) {
+      return String(texte).replace(/[&<>"']/g, caractere => ({
         "&": "&",
         "<": "<",
         ">": ">",
         '"': """,
         "'": "'"
       })[caractere]);
+    }
 
-      function sauvegarder() {
-        try {
-          localStorage.setItem(cle, JSON.stringify(donnees));
-        } catch {
-          alert("Le navigateur n’a pas pu enregistrer les changements.");
-        }
-      }
+    function toutesLesActivites() {
+      return [...activitesInitiales, ...donnees.perso];
+    }
 
-      function toutesLesActivites() {
-        return [...activitesInitiales, ...donnees.perso];
-      }
+    function carteActivite(activite, personnelle) {
+      const estFavori = donnees.favoris.includes(activite.id);
 
-      function afficherPage(nom) {
-        document.querySelectorAll(".page").forEach(page => {
-          page.classList.toggle("active", page.id === "page-" + nom);
-        });
+      return `
+        <article class="carte activite">
+          <div>${echapper(activite.emoji || "✨")} <span class="gris">${echapper(activite.categorie)}</span></div>
+          <h3>${echapper(activite.nom)}</h3>
+          <p>${echapper(activite.description || "À faire à ton rythme, sans pression.")}</p>
+          <div class="actions">
+            <button class="petit-bouton ${estFavori ? "favori" : ""}"
+              type="button" data-favori="${echapper(activite.id)}">
+              ${estFavori ? "♥ En favori" : "♡ Ajouter aux favoris"}
+            </button>
+            ${personnelle ? `<button class="petit-bouton supprimer" type="button" data-supprimer="${echapper(activite.id)}">Supprimer</button>` : ""}
+          </div>
+        </article>`;
+    }
 
-        document.querySelectorAll("nav button").forEach(bouton => {
-          bouton.classList.toggle("active", bouton.dataset.page === nom);
-        });
+    function afficherActivites() {
+      document.getElementById("liste-activites").innerHTML =
+        toutesLesActivites().map(a =>
+          carteActivite(a, a.id.startsWith("perso-"))
+        ).join("");
+    }
 
-        if (nom === "mes-activites") afficherActivites();
-        if (nom === "favoris") afficherFavoris();
-        window.scrollTo(0, 0);
-      }
+    function afficherFavoris() {
+      const favoris = donnees.favoris
+        .map(id => toutesLesActivites().find(a => a.id === id))
+        .filter(Boolean);
 
-      function carte(activite, estPersonnelle) {
-        const favori = donnees.favoris.includes(activite.id);
-        return `
-          <article class="activity">
-            <h3>${echapper(activite.emoji || "✨")} ${echapper(activite.nom)}</h3>
-            <p>${echapper(activite.description || "À ton rythme, sans pression.")}</p>
-            <p><strong>${echapper(activite.type)}</strong></p>
-            <div class="activity-actions">
-              <button class="small-button" type="button" data-favori="${echapper(activite.id)}">
-                ${favori ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}
-              </button>
-              ${estPersonnelle ? `<button class="small-button" type="button" data-supprimer="${echapper(activite.id)}">Supprimer</button>` : ""}
-            </div>
-          </article>`;
-      }
+      document.getElementById("liste-favoris").innerHTML = favoris.length
+        ? favoris.map(a => carteActivite(a, a.id.startsWith("perso-"))).join("")
+        : '<p class="carte vide">Tu n’as pas encore de favoris. Tu peux en ajouter depuis « Mes activités ».</p>';
+    }
 
-      function afficherActivites() {
-        const liste = document.getElementById("liste-activites");
-        liste.innerHTML = toutesLesActivites()
-          .map(activite => carte(activite, activite.id.startsWith("perso-")))
-          .join("");
-      }
-
-      function afficherFavoris() {
-        const favoris = donnees.favoris
-          .map(id => toutesLesActivites().find(activite => activite.id === id))
-          .filter(Boolean);
-
-        document.getElementById("liste-favoris").innerHTML = favoris.length
-          ? favoris.map(activite => carte(activite, activite.id.startsWith("perso-"))).join("")
-          : '<p class="muted">Tu n’as pas encore de favoris. Ajoute-en depuis « Mes activités ».</p>';
-      }
-
-      document.querySelector("nav").addEventListener("click", evenement => {
-        const bouton = evenement.target.closest("button[data-page]");
-        if (bouton) afficherPage(bouton.dataset.page);
+    function afficherPage(nom) {
+      document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === "page-" + nom);
       });
 
-      document.addEventListener("click", evenement => {
-        const boutonFavori = evenement.target.closest("[data-favori]");
-        if (boutonFavori) {
-          const id = boutonFavori.dataset.favori;
-          donnees.favoris = donnees.favoris.includes(id)
-            ? donnees.favoris.filter(favori => favori !== id)
-            : [...donnees.favoris, id];
-          sauvegarder();
-          afficherActivites();
-          afficherFavoris();
-          return;
-        }
+      document.querySelectorAll("nav button").forEach(bouton => {
+        bouton.classList.toggle("active", bouton.dataset.page === nom);
+      });
 
-        const boutonSupprimer = evenement.target.closest("[data-supprimer]");
-        if (boutonSupprimer) {
-          const id = boutonSupprimer.dataset.supprimer;
-          donnees.perso = donnees.perso.filter(activite => activite.id !== id);
+      if (nom === "favoris") afficherFavoris();
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelector("nav").addEventListener("click", evenement => {
+      const bouton = evenement.target.closest("[data-page]");
+      if (bouton) afficherPage(bouton.dataset.page);
+    });
+
+    document.addEventListener("click", evenement => {
+      const boutonFavori = evenement.target.closest("[data-favori]");
+      if (boutonFavori) {
+        const id = boutonFavori.dataset.favori;
+
+        if (donnees.favoris.includes(id)) {
           donnees.favoris = donnees.favoris.filter(favori => favori !== id);
-          sauvegarder();
-          afficherActivites();
-          afficherFavoris();
-        }
-      });
-
-      document.getElementById("suggestion").addEventListener("click", () => {
-        const type = document.getElementById("type-filtre").value;
-        const choix = toutesLesActivites().filter(activite => !type || activite.type === type);
-        const resultat = document.getElementById("suggestion-result");
-
-        if (!choix.length) {
-          resultat.textContent = "Aucune activité trouvée pour ce type.";
-          return;
+        } else {
+          donnees.favoris.push(id);
         }
 
-        const activite = choix[Math.floor(Math.random() * choix.length)];
-        resultat.innerHTML = carte(activite, activite.id.startsWith("perso-"));
-      });
-
-      document.getElementById("formulaire").addEventListener("submit", evenement => {
-        evenement.preventDefault();
-        const formulaire = new FormData(evenement.currentTarget);
-        const nom = String(formulaire.get("nom")).trim();
-        if (!nom) return;
-
-        donnees.perso.push({
-          id: "perso-" + Date.now(),
-          nom,
-          emoji: String(formulaire.get("emoji")).trim() || "✨",
-          description: String(formulaire.get("description")).trim() || "À ton rythme, sans pression.",
-          type: String(formulaire.get("type"))
-        });
-
-        sauvegarder();
-        evenement.currentTarget.reset();
-        afficherPage("mes-activites");
-      });
-
-      document.getElementById("effacer").addEventListener("click", () => {
-        if (!confirm("Effacer les activités ajoutées et les favoris sur cet appareil ?")) return;
-        donnees = { perso: [], favoris: [] };
         sauvegarder();
         afficherActivites();
         afficherFavoris();
-        alert("Les données ont été effacées.");
+        return;
+      }
+
+      const boutonSupprimer = evenement.target.closest("[data-supprimer]");
+      if (boutonSupprimer) {
+        const id = boutonSupprimer.dataset.supprimer;
+        donnees.perso = donnees.perso.filter(a => a.id !== id);
+        donnees.favoris = donnees.favoris.filter(favori => favori !== id);
+        sauvegarder();
+        afficherActivites();
+        afficherFavoris();
+      }
+    });
+
+    document.getElementById("formulaire").addEventListener("submit", evenement => {
+      evenement.preventDefault();
+
+      const formulaire = new FormData(evenement.currentTarget);
+      const nom = String(formulaire.get("nom")).trim();
+      if (!nom) return;
+
+      donnees.perso.push({
+        id: "perso-" + Date.now(),
+        nom: nom,
+        description: String(formulaire.get("description")).trim(),
+        categorie: String(formulaire.get("categorie")),
+        emoji: "✨"
       });
 
+      sauvegarder();
+      evenement.currentTarget.reset();
       afficherActivites();
-    })();
+      afficherPage("activites");
+    });
+
+    document.getElementById("effacer").addEventListener("click", () => {
+      if (!confirm("Effacer les activités ajoutées et les favoris enregistrés sur cet appareil ?")) return;
+
+      donnees = { perso: [], favoris: [] };
+      sauvegarder();
+      afficherActivites();
+      afficherFavoris();
+      alert("C’est fait. Les activités préremplies sont conservées.");
+    });
+
+    afficherActivites();
   </script>
 </body>
 </html>
