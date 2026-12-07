@@ -308,10 +308,10 @@
       }
 
       function echapper(texte) {
-        return String(texte).replace(/[&<>"']/g, caractere => ({
-          "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-        })[caractere]);
-      }
+  const element = document.createElement("span");
+  element.textContent = String(texte);
+  return element.innerHTML;
+}
 
       function notifier(texte) {
         const boite = document.getElementById("message");
