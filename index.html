@@ -268,6 +268,13 @@
       <div id="favorites-content"></div>
     </section>
 
+    <section class="screen" id="screen-myactivities">
+      <div class="screen-head">
+        <div><span class="step-label">Ton menu, tes idées</span><h1>Mes activités</h1><p>Toutes tes idées réunies au même endroit.</p></div>
+      </div>
+      <div id="myactivities-content"></div>
+    </section>
+
     <section class="screen" id="screen-add">
       <div class="screen-head"><div><span class="step-label">Ton menu, tes idées</span><h1>Ajouter une activité</h1><p>Ajoute quelque chose qui te fait du bien — petit ou grand.</p></div></div>
       <section class="panel form-panel">
@@ -307,8 +314,9 @@
 <nav class="bottom-nav" aria-label="Navigation principale">
   <button class="nav-button" data-nav="home" aria-current="page"><span class="nav-icon">⌂</span><span class="nav-text">Accueil</span></button>
   <button class="nav-button" data-nav="favorites"><span class="nav-icon">♡</span><span class="nav-text">Favoris</span></button>
+  <button class="nav-button" data-nav="myactivities"><span class="nav-icon">☷</span><span class="nav-text">Mes activités</span></button>
   <button class="nav-button" data-nav="add"><span class="nav-icon">＋</span><span class="nav-text">Ajouter</span></button>
-  <button class="nav-button" data-nav="settings"><span class="nav-icon">☷</span><span class="nav-text">Préférences</span></button>
+  <button class="nav-button" data-nav="settings"><span class="nav-icon">⚙</span><span class="nav-text">Préférences</span></button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -344,7 +352,52 @@
     {id:'creative-time',name:'Créer quelque chose juste pour le plaisir',emoji:'🎨',description:'Dessine, cuisine, assemble ou bricole librement. Le résultat n’a pas besoin d’être utile ni terminé.',time:20,kind:'create',energy:['some','boost','unsure'],places:['home'],company:['alone','others']}
   ];
 
-  const initial = {favorites:[],custom:[],excluded:[]};
+  const mesActivitesInitiales = [
+    ['Tricot', '🧶', 'create', 'Seul·e'],
+    ['Lecture', '📖', 'discover', 'Seul·e'],
+    ['Bain, bougie et sels', '🛁', 'comfort', 'Seul·e'],
+    ['Soin visage', '🧖', 'comfort', 'Seul·e'],
+    ['Créer visuel Instagram', '🎨', 'create', 'Seul·e'],
+    ['Écriture', '✍️', 'create', 'Seul·e'],
+    ['Coloriage feutre', '🖍️', 'create', 'Seul·e'],
+    ['Décoration : composition bouquet', '💐', 'create', 'Seul·e'],
+    ['Marche parc', '🌳', 'move', 'Seul·e'],
+    ['15 min étirements', '🧘', 'move', 'Seul·e'],
+    ['Emmaüs, brocante', '🏺', 'discover', 'Seul·e'],
+    ['Tester nouveau coffee shop', '☕', 'discover', 'Seul·e'],
+    ['Puzzle', '🧩', 'fun', 'Seul·e'],
+    ['Shopping inspi déco', '🪞', 'discover', 'Seul·e'],
+    ['Seule à la maison', '🏡', 'rest', 'Seul·e'],
+    ['Adornos tango', '💃', 'fun', 'Seul·e'],
+    ['Musculation', '🏋️', 'move', 'Seul·e'],
+    ['Danse libre', '💃', 'fun', 'Seul·e'],
+    ['Ateliers collectifs : tricot', '🧶', 'connect', 'Avec d’autres'],
+    ['Ateliers collectifs : couture', '🪡', 'connect', 'Avec d’autres'],
+    ['Ateliers collectifs : tango', '🕺', 'connect', 'Avec d’autres']
+  ];
+
+  mesActivitesInitiales.forEach(([name, emoji, kind, compagnie], index) => {
+    baseActivities.push({
+      id: `perso-initial-${index}`,
+      name,
+      emoji,
+      description: compagnie === 'Avec d’autres'
+        ? 'Partager un moment et une activité avec d’autres personnes, à ton rythme.'
+        : 'Prends ce moment pour toi, sans pression.',
+      time: 20,
+      kind,
+      places: ['home', 'outside', 'work'],
+      company: compagnie === 'Avec d’autres' ? ['others'] : ['alone'],
+      energy: ['low', 'some', 'boost', 'unsure']
+    });
+  });
+
+  const initial = {favorites:[], custom:[], excluded:[]};
+
+  function cloneInitial() {
+    return {favorites:[], custom:[], excluded:[]};
+  }
+
   function load() {
     try {
       const data = JSON.parse(localStorage.getItem(STORE_KEY));
@@ -352,8 +405,10 @@
         favorites: Array.isArray(data.favorites) ? data.favorites : [],
         custom: Array.isArray(data.custom) ? data.custom : [],
         excluded: Array.isArray(data.excluded) ? data.excluded : []
-      } : structuredClone(initial);
-    } catch { return structuredClone(initial); }
+      } : cloneInitial();
+    } catch {
+      return cloneInitial();
+    }
   }
 
   let state = load(), current = null, recentIds = [];
@@ -370,49 +425,72 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove('show'), 2500);
   }
+
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-    catch { toast('Le stockage local est indisponible dans ce navigateur.'); }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch {
+      toast('Le stockage local est indisponible dans ce navigateur.');
+    }
   }
 
   const screens = {
-    home:'screen-home', suggestion:'screen-suggestion', favorites:'screen-favorites',
-    add:'screen-add', settings:'screen-settings'
+    home:'screen-home',
+    suggestion:'screen-suggestion',
+    favorites:'screen-favorites',
+    myactivities:'screen-myactivities',
+    add:'screen-add',
+    settings:'screen-settings'
   };
+
   function go(where) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screens[where]));
-    document.querySelectorAll('.nav-button').forEach(b => {
-      if (b.dataset.nav === where) b.setAttribute('aria-current','page');
-      else b.removeAttribute('aria-current');
+    document.querySelectorAll('.screen').forEach(screen => {
+      screen.classList.toggle('active', screen.id === screens[where]);
+    });
+    document.querySelectorAll('.nav-button').forEach(button => {
+      if (button.dataset.nav === where) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
     });
     if (where === 'favorites') renderFavorites();
+    if (where === 'myactivities') renderMyActivities();
     if (where === 'settings') renderSettings();
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
-  const chosen = name => document.querySelector(`input[name="${name}"]:checked`)?.value || 'any';
+
+  document.querySelectorAll('[data-nav]').forEach(button => {
+    button.addEventListener('click', () => go(button.dataset.nav));
+  });
+
+  const chosen = name =>
+    document.querySelector(`input[name="${name}"]:checked`)?.value || 'any';
 
   function filtered(excludeRecent = true) {
-    const energy=chosen('energy'), time=chosen('time'), place=chosen('place');
-    const company=chosen('company'), kind=chosen('kind');
-    return allActivities().filter(a =>
-      !state.excluded.includes(a.id) &&
-      (!excludeRecent || !recentIds.includes(a.id)) &&
-      (!a.energy || a.energy.includes(energy) || energy === 'unsure') &&
-      (time === 'any' || (time === '20' ? a.time >= 20 : a.time <= Number(time))) &&
-      (place === 'any' || !a.places || a.places.includes(place)) &&
-      (company === 'any' || !a.company || a.company.includes(company)) &&
-      (kind === 'any' || a.kind === kind)
+    const energy = chosen('energy');
+    const time = chosen('time');
+    const place = chosen('place');
+    const company = chosen('company');
+    const kind = chosen('kind');
+
+    return allActivities().filter(activity =>
+      !state.excluded.includes(activity.id) &&
+      (!excludeRecent || !recentIds.includes(activity.id)) &&
+      (!activity.energy || activity.energy.includes(energy) || energy === 'unsure') &&
+      (time === 'any' || (time === '20' ? activity.time >= 20 : activity.time <= Number(time))) &&
+      (place === 'any' || !activity.places || activity.places.includes(place)) &&
+      (company === 'any' || !activity.company || activity.company.includes(company)) &&
+      (kind === 'any' || activity.kind === kind)
     );
   }
 
   function pickSuggestion() {
     let items = filtered(true);
     if (!items.length) items = filtered(false);
+
     if (!items.length) {
       toast('Aucune idée avec ces filtres. Essaie « Peu importe ».');
       return;
     }
+
     current = items[Math.floor(Math.random() * items.length)];
     recentIds.push(current.id);
     if (recentIds.length > 5) recentIds.shift();
@@ -421,108 +499,224 @@
   }
 
   function favoriteButton(id) {
-    const fav = state.favorites.includes(id);
-    return `<button type="button" class="action-button ${fav?'is-fav':''}" data-favorite="${esc(id)}" aria-pressed="${fav}">${fav?'♥ Enregistré':'♡ Enregistrer'}</button>`;
+    const isFavorite = state.favorites.includes(id);
+    return `<button type="button" class="action-button ${isFavorite ? 'is-fav' : ''}"
+      data-favorite="${esc(id)}" aria-pressed="${isFavorite}">
+      ${isFavorite ? '♥ Enregistré' : '♡ Enregistrer'}
+    </button>`;
   }
 
   function renderSuggestion() {
     if (!current) return;
+
     const panel = document.getElementById('suggestion-content');
     panel.innerHTML = `
       <article class="suggestion">
-        <div class="suggestion-top"><span class="tag">${esc(kinds[current.kind]||'À ta façon')}</span><span>${esc(current.emoji||'✨')}</span></div>
+        <div class="suggestion-top">
+          <span class="tag">${esc(kinds[current.kind] || 'À ta façon')}</span>
+          <span>${esc(current.emoji || '✨')}</span>
+        </div>
         <h2>${esc(current.name)}</h2>
-        <p class="description">${esc(current.description||'Fais-le à ta manière, sans pression.')}</p>
-        <div class="meta-row"><span class="meta"><strong>Durée</strong>Environ ${Number(current.time)||10} min</span></div>
+        <p class="description">${esc(current.description || 'Fais-le à ta manière, sans pression.')}</p>
+        <div class="meta-row">
+          <span class="meta"><strong>Durée</strong>Environ ${Number(current.time) || 10} min</span>
+        </div>
         <div class="action-row">
           <button type="button" class="action-button" id="another">↻ Une autre idée</button>
           ${favoriteButton(current.id)}
           <button type="button" class="action-button" data-exclude="${esc(current.id)}">Pas pour moi · masquer</button>
         </div>
       </article>
-      <div class="alts"><h3>Ou peut-être…</h3><div class="alt-list" id="alt-list"></div></div>
+      <div class="alts">
+        <h3>Ou peut-être…</h3>
+        <div class="alt-list" id="alt-list"></div>
+      </div>
       <p class="footer-note">Tu peux aussi t’arrêter ici. Tu n’as rien à prouver.</p>`;
-    const alternatives = filtered(false).filter(a => a.id !== current.id).slice(0,3);
+
+    const alternatives = filtered(false).filter(activity => activity.id !== current.id).slice(0,3);
     document.getElementById('alt-list').innerHTML = alternatives.length
-      ? alternatives.map(a => `<button class="alt-card" type="button" data-pick="${esc(a.id)}"><span>${esc(a.emoji||'✨')}</span><span class="alt-body"><strong>${esc(a.name)}</strong><small>${Number(a.time)||10} min · ${esc(kinds[a.kind]||'à ta façon')}</small></span>→</button>`).join('')
+      ? alternatives.map(activity => `
+        <button class="alt-card" type="button" data-pick="${esc(activity.id)}">
+          <span>${esc(activity.emoji || '✨')}</span>
+          <span class="alt-body">
+            <strong>${esc(activity.name)}</strong>
+            <small>${Number(activity.time) || 10} min · ${esc(kinds[activity.kind] || 'à ta façon')}</small>
+          </span>→
+        </button>`).join('')
       : '<p class="subtle">Pas d’autre proposition avec ces filtres pour le moment.</p>';
+
     panel.querySelector('#another').addEventListener('click', pickSuggestion);
-    panel.querySelectorAll('[data-favorite]').forEach(b => b.addEventListener('click', () => toggleFavorite(b.dataset.favorite)));
+    panel.querySelectorAll('[data-favorite]').forEach(button => {
+      button.addEventListener('click', () => toggleFavorite(button.dataset.favorite));
+    });
     panel.querySelector('[data-exclude]').addEventListener('click', () => excludeActivity(current.id));
-    panel.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-      current = byId(b.dataset.pick); renderSuggestion();
-    }));
+    panel.querySelectorAll('[data-pick]').forEach(button => {
+      button.addEventListener('click', () => {
+        current = byId(button.dataset.pick);
+        renderSuggestion();
+      });
+    });
   }
 
   document.getElementById('suggest-btn').addEventListener('click', pickSuggestion);
 
   function toggleFavorite(id) {
     state.favorites = state.favorites.includes(id)
-      ? state.favorites.filter(x => x !== id) : [...state.favorites,id];
+      ? state.favorites.filter(item => item !== id)
+      : [...state.favorites, id];
+
     save();
     if (current?.id === id) renderSuggestion();
     renderFavorites();
     toast(state.favorites.includes(id) ? 'Ajouté à tes favoris ♡' : 'Retiré de tes favoris');
   }
+
   function excludeActivity(id) {
     if (!state.excluded.includes(id)) state.excluded.push(id);
-    state.favorites = state.favorites.filter(x => x !== id);
-    save(); renderSettings(); pickSuggestion();
+    state.favorites = state.favorites.filter(item => item !== id);
+    save();
+    renderSettings();
+    pickSuggestion();
   }
-  function tile(a) {
-    const fav = state.favorites.includes(a.id);
+
+  function tile(activity) {
     return `<article class="activity-tile">
-      <div class="tile-top"><span>${esc(a.emoji||'✨')}</span>${favoriteButton(a.id)}</div>
-      <h2 class="tile-title">${esc(a.name)}</h2>
-      <p>${esc(a.description||'À ton rythme, sans pression.')}<br><strong>${Number(a.time)||10} min · ${esc(kinds[a.kind]||'à ta façon')}</strong></p>
-      <div class="tile-actions"><button class="mini-button" data-use="${esc(a.id)}">✧ Me la proposer</button></div>
+      <div class="tile-top">
+        <span>${esc(activity.emoji || '✨')}</span>
+        ${favoriteButton(activity.id)}
+      </div>
+      <h2 class="tile-title">${esc(activity.name)}</h2>
+      <p>${esc(activity.description || 'À ton rythme, sans pression.')}<br>
+        <strong>${Number(activity.time) || 10} min · ${esc(kinds[activity.kind] || 'à ta façon')}</strong>
+      </p>
+      <div class="tile-actions">
+        <button class="mini-button" type="button" data-use="${esc(activity.id)}">✧ Me la proposer</button>
+      </div>
     </article>`;
   }
+
+  function connectActivityButtons(root) {
+    root.querySelectorAll('[data-favorite]').forEach(button => {
+      button.addEventListener('click', () => toggleFavorite(button.dataset.favorite));
+    });
+    root.querySelectorAll('[data-use]').forEach(button => {
+      button.addEventListener('click', () => {
+        current = byId(button.dataset.use);
+        renderSuggestion();
+        go('suggestion');
+      });
+    });
+  }
+
   function renderFavorites() {
     const root = document.getElementById('favorites-content');
     const items = state.favorites.map(byId).filter(Boolean);
+
     root.innerHTML = items.length
       ? `<div class="activity-grid">${items.map(tile).join('')}</div>`
       : '<div class="empty-state"><div style="font-size:36px">♡</div><h2>Garde près de toi ce qui te fait du bien</h2><p>Enregistre une suggestion pour la retrouver ici.</p></div>';
-    root.querySelectorAll('[data-favorite]').forEach(b => b.addEventListener('click', () => toggleFavorite(b.dataset.favorite)));
-    root.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
-      current=byId(b.dataset.use); renderSuggestion(); go('suggestion');
-    }));
+
+    connectActivityButtons(root);
   }
+
+  function renderMyActivities() {
+    const root = document.getElementById('myactivities-content');
+    const items = allActivities().filter(activity => !state.excluded.includes(activity.id));
+
+    if (!items.length) {
+      root.innerHTML = '<div class="empty-state"><h2>Aucune activité à afficher</h2><p>Ajoute une activité pour la voir ici.</p></div>';
+      return;
+    }
+
+    root.innerHTML = `<div class="activity-grid">${items.map(activity => `
+      <article class="activity-tile">
+        <div class="tile-top">
+          <span>${esc(activity.emoji || '✨')}</span>
+          <span class="tag">${esc(kinds[activity.kind] || 'À ta façon')}</span>
+        </div>
+        <h2 class="tile-title">${esc(activity.name)}</h2>
+        <p>${esc(activity.description || 'À ton rythme, sans pression.')}<br>
+          <strong>${Number(activity.time) || 10} min</strong>
+        </p>
+        <div class="tile-actions">
+          <button class="mini-button" type="button" data-use="${esc(activity.id)}">✧ Me la proposer</button>
+          ${activity.id.startsWith('custom-')
+            ? `<button class="mini-button" type="button" data-delete="${esc(activity.id)}">Supprimer</button>`
+            : ''}
+        </div>
+      </article>`).join('')}</div>`;
+
+    connectActivityButtons(root);
+
+    root.querySelectorAll('[data-delete]').forEach(button => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.delete;
+        state.custom = state.custom.filter(activity => activity.id !== id);
+        state.favorites = state.favorites.filter(favoriteId => favoriteId !== id);
+        save();
+        renderMyActivities();
+        toast('Activité supprimée');
+      });
+    });
+  }
+
   function renderSettings() {
     const root = document.getElementById('excluded-list');
     const items = state.excluded.map(byId).filter(Boolean);
     document.getElementById('excluded-empty').hidden = items.length > 0;
-    root.innerHTML = items.map(a => `<label class="check-row"><input type="checkbox" checked data-restore="${esc(a.id)}"><span>${esc(a.emoji||'✨')} ${esc(a.name)}</span></label>`).join('');
-    root.querySelectorAll('[data-restore]').forEach(cb => cb.addEventListener('change', () => {
-      state.excluded = state.excluded.filter(id => id !== cb.dataset.restore);
-      save(); renderSettings(); toast('Activité réactivée');
-    }));
+
+    root.innerHTML = items.map(activity => `
+      <label class="check-row">
+        <input type="checkbox" checked data-restore="${esc(activity.id)}">
+        <span>${esc(activity.emoji || '✨')} ${esc(activity.name)}</span>
+      </label>`).join('');
+
+    root.querySelectorAll('[data-restore]').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        state.excluded = state.excluded.filter(id => id !== checkbox.dataset.restore);
+        save();
+        renderSettings();
+        toast('Activité réactivée');
+      });
+    });
   }
 
   document.getElementById('add-form').addEventListener('submit', event => {
     event.preventDefault();
+
     const form = new FormData(event.currentTarget);
-    const name = String(form.get('name')||'').trim();
+    const name = String(form.get('name') || '').trim();
     if (!name) return;
+
     state.custom.push({
-      id:'custom-'+Date.now().toString(36), name,
-      emoji:String(form.get('emoji')||'').trim()||'✨',
-      description:String(form.get('description')||'').trim()||'Fais-le à ta façon, sans pression.',
-      time:Number(form.get('time'))||10, kind:String(form.get('kind')||'comfort'),
-      places:['home','outside','work'], company:['alone','others'],
-      energy:['low','some','boost','unsure']
+      id: 'custom-' + Date.now().toString(36),
+      name,
+      emoji: String(form.get('emoji') || '').trim() || '✨',
+      description: String(form.get('description') || '').trim() || 'Fais-le à ta façon, sans pression.',
+      time: Number(form.get('time')) || 10,
+      kind: String(form.get('kind') || 'comfort'),
+      places: ['home','outside','work'],
+      company: ['alone','others'],
+      energy: ['low','some','boost','unsure']
     });
-    save(); event.currentTarget.reset();
-    document.getElementById('activity-time').value='10';
-    toast('Activité ajoutée à ton menu ✨'); go('home');
+
+    save();
+    event.currentTarget.reset();
+    document.getElementById('activity-time').value = '10';
+    toast('Activité ajoutée à ton menu ✨');
+    go('myactivities');
   });
 
   document.getElementById('clear-data').addEventListener('click', () => {
     if (!confirm('Effacer les favoris, activités personnelles et exclusions enregistrés sur cet appareil ?')) return;
     localStorage.removeItem(STORE_KEY);
-    state=structuredClone(initial); current=null; recentIds=[];
-    renderSettings(); renderFavorites(); toast('Tes données locales ont été effacées');
+    state = cloneInitial();
+    current = null;
+    recentIds = [];
+    renderSettings();
+    renderFavorites();
+    renderMyActivities();
+    toast('Tes données locales ont été effacées');
   });
 })();
 </script>
