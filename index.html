@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf3ed">
   <title>Menu Dopamine</title>
+
   <style>
     :root {
       --fond: #fbf3ed;
@@ -93,6 +94,7 @@
 
     form { display: grid; gap: 12px; max-width: 550px; }
     label { display: grid; gap: 5px; font-weight: bold; }
+
     input, select, textarea {
       width: 100%;
       padding: 10px;
@@ -100,6 +102,7 @@
       border-radius: 10px;
       background: white;
     }
+
     textarea { min-height: 75px; }
 
     .empty {
@@ -169,8 +172,8 @@
     }
   </style>
 </head>
-<body>
 
+<body>
   <header>
     <h1>✳ Menu Dopamine</h1>
     <p>Un petit menu d’activités, à ton rythme et sans pression.</p>
@@ -183,6 +186,7 @@
         <h2>De quoi aurais-tu besoin aujourd’hui&nbsp;?</h2>
         <p>Choisis une activité selon ton envie du moment. Tu peux aussi ne rien faire.</p>
       </div>
+
       <div class="panel">
         <label for="type-filtre">Choisir un type d’activité</label>
         <select id="type-filtre">
@@ -195,7 +199,13 @@
           <option value="Se relier aux autres">Se relier aux autres</option>
           <option value="S’amuser">S’amuser</option>
         </select>
-        <p><button class="button" id="suggestion">✧ Choisir une activité pour moi</button></p>
+
+        <p>
+          <button class="button" id="suggestion" type="button">
+            ✧ Choisir une activité pour moi
+          </button>
+        </p>
+
         <div id="suggestion-result"></div>
       </div>
     </section>
@@ -213,12 +223,15 @@
           <label>Nom de l’activité
             <input name="nom" required maxlength="70" placeholder="Ex. Arroser mes plantes">
           </label>
+
           <label>Un emoji (facultatif)
             <input name="emoji" maxlength="4" placeholder="✨">
           </label>
+
           <label>Description (facultative)
             <textarea name="description" maxlength="180" placeholder="Une petite description, sans pression."></textarea>
           </label>
+
           <label>Type
             <select name="type">
               <option>Réconfort</option>
@@ -230,6 +243,7 @@
               <option>S’amuser</option>
             </select>
           </label>
+
           <button class="button" type="submit">＋ Ajouter à mes activités</button>
         </form>
       </div>
@@ -245,17 +259,29 @@
       <h2>Préférences</h2>
       <div class="panel">
         <p>Les activités ajoutées et tes favoris sont enregistrés dans ce navigateur.</p>
-        <button class="small-button" id="effacer">Effacer mes activités et favoris</button>
+        <button class="small-button" id="effacer" type="button">
+          Effacer mes activités et favoris
+        </button>
       </div>
     </section>
   </main>
 
   <nav aria-label="Navigation principale">
-    <button type="button" data-page="accueil" class="active"><span>⌂</span><span class="label">Accueil</span></button>
-    <button type="button" data-page="mes-activites"><span>☷</span><span class="label">Mes activités</span></button>
-    <button type="button" data-page="ajouter"><span>＋</span><span class="label">Ajouter</span></button>
-    <button type="button" data-page="favoris"><span>♡</span><span class="label">Favoris</span></button>
-    <button type="button" data-page="preferences"><span>⚙</span><span class="label">Préférences</span></button>
+    <button type="button" data-page="accueil" class="active">
+      <span>⌂</span><span class="label">Accueil</span>
+    </button>
+    <button type="button" data-page="mes-activites">
+      <span>☷</span><span class="label">Mes activités</span>
+    </button>
+    <button type="button" data-page="ajouter">
+      <span>＋</span><span class="label">Ajouter</span>
+    </button>
+    <button type="button" data-page="favoris">
+      <span>♡</span><span class="label">Favoris</span>
+    </button>
+    <button type="button" data-page="preferences">
+      <span>⚙</span><span class="label">Préférences</span>
+    </button>
   </nav>
 
   <div id="message" role="status"></div>
@@ -286,7 +312,13 @@
         ["Ateliers collectifs : tricot", "🧶", "Se relier aux autres", "Partager un atelier tricot."],
         ["Ateliers collectifs : couture", "🪡", "Se relier aux autres", "Partager un atelier couture."],
         ["Ateliers collectifs : tango", "🕺", "Se relier aux autres", "Partager un atelier tango."]
-      ].map((a, i) => ({ id: "initial-" + i, nom: a[0], emoji: a[1], type: a[2], description: a[3] }));
+      ].map((a, i) => ({
+        id: "initial-" + i,
+        nom: a[0],
+        emoji: a[1],
+        type: a[2],
+        description: a[3]
+      }));
 
       function charger() {
         try {
@@ -301,17 +333,24 @@
       }
 
       let donnees = charger();
-      const toutes = () => [...activitesInitiales, ...donnees.perso];
+
+      function toutes() {
+        return [...activitesInitiales, ...donnees.perso];
+      }
 
       function sauvegarder() {
         localStorage.setItem(cle, JSON.stringify(donnees));
       }
 
       function echapper(texte) {
-  const element = document.createElement("span");
-  element.textContent = String(texte);
-  return element.innerHTML;
-}
+        return String(texte).replace(/[&<>"']/g, caractere => ({
+          "&": "&",
+          "<": "<",
+          ">": ">",
+          '"': """,
+          "'": "'"
+        })[caractere]);
+      }
 
       function notifier(texte) {
         const boite = document.getElementById("message");
@@ -325,38 +364,51 @@
         document.querySelectorAll(".page").forEach(page => {
           page.classList.toggle("active", page.id === "page-" + nom);
         });
+
         document.querySelectorAll("nav button").forEach(bouton => {
           bouton.classList.toggle("active", bouton.dataset.page === nom);
         });
+
         if (nom === "mes-activites") afficherActivites();
         if (nom === "favoris") afficherFavoris();
+
         window.scrollTo(0, 0);
       }
 
       function carte(activite, afficherSuppression = false) {
         const estFavori = donnees.favoris.includes(activite.id);
+
         return `
           <article class="activity">
-            <div>${echapper(activite.emoji || "✨")} <span class="muted">${echapper(activite.type)}</span></div>
+            <div>${echapper(activite.emoji || "✨")}
+              <span class="muted">${echapper(activite.type)}</span>
+            </div>
             <h3>${echapper(activite.nom)}</h3>
             <p>${echapper(activite.description || "À ton rythme, sans pression.")}</p>
             <div class="activity-actions">
               <button class="small-button" type="button" data-favori="${echapper(activite.id)}">
                 ${estFavori ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}
               </button>
-              ${afficherSuppression ? `<button class="small-button" type="button" data-supprimer="${echapper(activite.id)}">Supprimer</button>` : ""}
+              ${afficherSuppression
+                ? `<button class="small-button" type="button" data-supprimer="${echapper(activite.id)}">Supprimer</button>`
+                : ""}
             </div>
           </article>`;
       }
 
       function afficherActivites() {
         const liste = document.getElementById("liste-activites");
-        liste.innerHTML = toutes().map(activite => carte(activite, activite.id.startsWith("perso-"))).join("");
+        liste.innerHTML = toutes()
+          .map(activite => carte(activite, activite.id.startsWith("perso-")))
+          .join("");
       }
 
       function afficherFavoris() {
         const liste = document.getElementById("liste-favoris");
-        const favoris = donnees.favoris.map(id => toutes().find(a => a.id === id)).filter(Boolean);
+        const favoris = donnees.favoris
+          .map(id => toutes().find(activite => activite.id === id))
+          .filter(Boolean);
+
         liste.innerHTML = favoris.length
           ? favoris.map(activite => carte(activite)).join("")
           : '<div class="empty">Tu n’as pas encore de favoris. Ajoute-en depuis « Mes activités ».</div>';
@@ -364,17 +416,21 @@
 
       document.addEventListener("click", evenement => {
         const boutonPage = evenement.target.closest("[data-page]");
+
         if (boutonPage) {
           ouvrirPage(boutonPage.dataset.page);
           return;
         }
 
         const boutonFavori = evenement.target.closest("[data-favori]");
+
         if (boutonFavori) {
           const id = boutonFavori.dataset.favori;
+
           donnees.favoris = donnees.favoris.includes(id)
             ? donnees.favoris.filter(favori => favori !== id)
             : [...donnees.favoris, id];
+
           sauvegarder();
           afficherActivites();
           afficherFavoris();
@@ -383,6 +439,7 @@
         }
 
         const boutonSupprimer = evenement.target.closest("[data-supprimer]");
+
         if (boutonSupprimer) {
           const id = boutonSupprimer.dataset.supprimer;
           donnees.perso = donnees.perso.filter(activite => activite.id !== id);
@@ -395,6 +452,7 @@
 
       document.getElementById("formulaire").addEventListener("submit", evenement => {
         evenement.preventDefault();
+
         const formulaire = new FormData(evenement.currentTarget);
 
         donnees.perso.push({
@@ -423,11 +481,18 @@
         }
 
         const activite = choix[Math.floor(Math.random() * choix.length)];
-        resultat.innerHTML = `<div class="activity"><h3>${echapper(activite.emoji)} ${echapper(activite.nom)}</h3><p>${echapper(activite.description)}</p><p class="muted">${echapper(activite.type)}</p></div>`;
+
+        resultat.innerHTML = `
+          <div class="activity">
+            <h3>${echapper(activite.emoji)} ${echapper(activite.nom)}</h3>
+            <p>${echapper(activite.description)}</p>
+            <p class="muted">${echapper(activite.type)}</p>
+          </div>`;
       });
 
       document.getElementById("effacer").addEventListener("click", () => {
         if (!confirm("Effacer les activités ajoutées et les favoris sur cet appareil ?")) return;
+
         donnees = { perso: [], favoris: [] };
         sauvegarder();
         afficherActivites();
